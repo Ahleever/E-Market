@@ -1,13 +1,18 @@
 // server.js
-
 import path from "node:path";
+import fs from "node:fs";
 import express from "express";
 import session from "express-session";
 import dotenv from "dotenv";
+import { fileURLToPath } from "node:url";
+
+// Routes
+import publicRoutes from "./routes/publicRoutes.js";
 import authRoutes from "./routes/authRoutes.js";
 import productsRoutes from "./routes/productsRoutes.js";
-import { fileURLToPath } from "node:url";
-import crypto from "node:crypto";
+import cartRoutes from "./routes/cartRoutes.js";
+import ordersRoutes from "./routes/ordersRoutes.js";
+import adminRoutes from "./routes/adminRoutes.js";
 
 dotenv.config();
 
@@ -16,82 +21,125 @@ const __dirname = path.dirname(__filename);
 
 const app = express();
 
-// ---------- Basics ----------
+/* ------------------------------ Basics ------------------------------ */
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
-// If you deploy behind a proxy (Heroku/Render/Nginx), this allows secure cookies in prod
-app.set("trust proxy", 1);
-
-// ---------- Sessions ----------
-const isProd = process.env.NODE_ENV === "production";
-let sessionSecret = process.env.SESSION_SECRET;
-
-if (!sessionSecret) {
-  if (isProd) {
-    throw new Error("SESSION_SECRET is not set. Add it to your .env before starting the server.");
-  } else {
-    sessionSecret = crypto.randomBytes(32).toString("hex");
-    console.warn("[auth] SESSION_SECRET missing. Using a temporary dev secret (changes each restart).");
-  }
-}
-
+/* --------------------------- Sessions (LOCAL) ----------------------- */
+/**
+ * Local-only session: no HTTPS, no proxy, no long-lived cookie.
+ * - secure:false works on http://localhost
+ * - no maxAge => session cookie (clears when browser closes)
+ */
 app.use(
   session({
-    secret: sessionSecret,
+    name: "sid",
+    secret: "dev-only-secret", // fine for local dev
     resave: false,
     saveUninitialized: false,
     cookie: {
       httpOnly: true,
       sameSite: "lax",
-      secure: isProd, // secure cookies only in production
-      maxAge: 7 * 24 * 60 * 60 * 1000
-    }
+      secure: false, // IMPORTANT for localhost (no HTTPS)
+      // maxAge: undefined, // session ends when browser closes
+    },
   })
 );
 
-// ---------- API routes ----------
+/* ------------------------------ APIs -------------------------------- */
+app.use("/api", publicRoutes);
 app.use("/api/auth", authRoutes);
-app.use("/api/products", productsRoutes); // keep products public for homepage
+app.use("/api/products", productsRoutes);
+app.use("/api/cart", cartRoutes);
+app.use("/api/orders", ordersRoutes);
+app.use("/api/admin", adminRoutes);
 
-// ---------- Protect specific pages (mycart & orders) ----------
+/* --------------------------- Paths/Dirs ------------------------------ */
+const publicRoot = path.resolve(__dirname, ".."); // your frontend root
+
+// Serve uploaded files at /uploads
+const uploadsDir = path.resolve(publicRoot, "uploads");
+if (!fs.existsSync(uploadsDir)) fs.mkdirSync(uploadsDir, { recursive: true });
+app.use("/uploads", express.static(uploadsDir));
+
+/* ---------------------- Page Access Control (HTML) ------------------- */
+/**
+ * IMPORTANT: This guard runs BEFORE express.static.
+ * It only blocks HTML pages. Assets (css/js/img) remain public.
+ */
 app.use((req, res, next) => {
-  // allow APIs and health check
-  if (req.path.startsWith("/api") || req.path === "/healthz") return next();
+  // Skip APIs & uploads
+  if (req.path.startsWith("/api") || req.path.startsWith("/uploads")) return next();
 
-  // allow static assets (CSS, JS, images, etc.)
-  if (/\.(css|js|mjs|map|png|jpg|jpeg|gif|svg|ico|webp|woff2?|ttf|eot)$/i.test(req.path)) {
+  const user = req.session?.user;
+  const p = req.path;
+
+  // Only guard HTML page requests (including "/")
+  const isHtmlPage = p === "/" || p.endsWith(".html");
+  if (!isHtmlPage) return next();
+
+  // Public pages
+  const PUBLIC = new Set([
+    "/",
+    "/index.html",
+    "/login.html",
+    "/register.html",
+    "/contact_us_v1.html",
+  ]);
+  if (PUBLIC.has(p)) return next();
+
+  // Customer-only pages
+  const CUSTOMER = new Set(["/mycart.html", "/orders.html"]);
+  if (CUSTOMER.has(p)) {
+    if (!user) return res.redirect("/login.html");
     return next();
   }
 
-  // allow these pages publicly
-  const PUBLIC_PAGES = ["/", "/index.html", "/login.html", "/register.html", "/contact_us_v1.html"];
-  if (PUBLIC_PAGES.includes(req.path)) return next();
-
-  // restrict these pages to logged-in users
-  const PROTECTED_PAGES = ["/mycart.html", "/orders.html"];
-  if (PROTECTED_PAGES.includes(req.path) && !req.session?.user) {
-    return res.redirect("/login.html");
+  // Admin-only pages
+  const ADMIN = new Set([
+    "/Admin.html",
+    "/admin_products.html",
+    "/admin_orders.html",
+    "/admin_messages.html",
+    "/admin_users.html",
+  ]);
+  if (ADMIN.has(p)) {
+    if (!user) return res.redirect("/login.html");
+    if (user.role !== "admin") return res.redirect("/index.html");
+    return next();
   }
 
-  // otherwise continue
-  return next();
+  // Default allow
+  next();
 });
 
-// ---------- Static site ----------
-const publicRoot = path.resolve(__dirname, "..");
-app.use(express.static(publicRoot));
+/* ----------------------- Static Frontend Files ---------------------- */
+/**
+ * Safe to serve after the HTML guard.
+ * This should include your .html, .css, .js, images, etc.
+ */
+app.use(
+  express.static(publicRoot, {
+    dotfiles: "ignore",
+  })
+);
 
-// ---------- Return JSON 404 for unknown API paths ----------
-app.use("/api", (_req, res) => res.status(404).json({ ok: false, message: "Not found" }));
+/* ------------------------------ Health ------------------------------- */
+app.get("/healthz", (_req, res) => res.json({ ok: true }));
 
-// ---------- SPA-style fallback ----------
+/* -------------------------- Error Handler ---------------------------- */
+app.use((err, _req, res, _next) => {
+  console.error("Server error:", err);
+  res.status(500).json({ ok: false, message: "Internal server error" });
+});
+
+/* ------------------------------ Fallback ----------------------------- */
 app.get("*", (_req, res) => {
   res.sendFile(path.join(publicRoot, "index.html"));
 });
 
-// ---------- Start ----------
+/* ------------------------------ Start ------------------------------- */
 const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => {
-  console.log(`✅ Server running at http://localhost:${PORT}`);
+  console.log(`Server running locally on http://localhost:${PORT}`);
 });

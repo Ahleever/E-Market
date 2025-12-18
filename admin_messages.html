@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Admin • Messages</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="stylesheet" href="admin.css" />
+
+    <!-- Basic page styling for layout and readability -->
+    <style>
+      .toolbar {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        flex-wrap: wrap;
+        margin-bottom: 10px;
+      }
+      .right {
+        margin-left: auto;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+      }
+      th,
+      td {
+        padding: 8px;
+        border-bottom: 1px solid #eee;
+        vertical-align: top;
+      }
+      .muted {
+        color: #666;
+        font-size: 12px;
+      }
+      .msg {
+        white-space: pre-wrap;
+      }
+      .nav_home {
+        background: #e74c3c;
+        color: #fff;
+        padding: 8px 14px;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+        font-weight: 600;
+        letter-spacing: 0.3px;
+        transition: transform 0.25s ease, box-shadow 0.25s ease,
+          background 0.25s ease;
+        text-decoration: none;
+      }
+      .nav_home:hover {
+        background: #ff6655;
+        box-shadow: 0 4px 10px rgba(231, 76, 60, 0.3);
+        transform: translateY(-2px);
+        text-decoration: none;
+      }
+    </style>
+
+    <!-- Check if the logged-in user is admin; redirect if not -->
+    <script>
+      (async () => {
+        const r = await fetch("/api/auth/me", { credentials: "include" });
+        const { user } = await r.json();
+        if (!user) return (location.href = "login.html");
+        if (user.role !== "admin") return (location.href = "index.html");
+      })();
+    </script>
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css"
+    />
+
+    <!-- Simple navigation link to main admin page -->
+    <a href="Admin.html" class="nav_home">
+      <i class="bi bi-house-door-fill"></i> Main
+    </a>
+  </head>
+
+  <body class="wrap">
+    <!-- Page heading -->
+    <h2>Contact Messages</h2>
+
+    <!-- Search toolbar: allows filtering messages by name, email, or content -->
+    <div class="toolbar">
+      <input id="q" placeholder="Search name / email / message" />
+      <button id="apply">Apply</button>
+      <span id="count" class="muted right" aria-live="polite"></span>
+    </div>
+
+    <!-- Table layout to display messages -->
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Name</th>
+          <th>Email</th>
+          <th>Message</th>
+          <th>Time</th>
+        </tr>
+      </thead>
+      <tbody id="rows"></tbody>
+    </table>
+
+<script>
+  // Shorthand
+  const $ = (s) => document.querySelector(s);
+  let __MSGS = [];
+  function match(m, q) {
+    if (!q) return true;
+    q = q.toLowerCase();
+    return [m.name, m.email, m.message].some((v) =>
+      String(v || "").toLowerCase().includes(q)
+    );
+  }
+
+  async function fetchMessages() {
+    const r = await fetch(`/api/admin/messages`, { credentials: "include" });
+    const j = await r.json().catch(() => ({ messages: [] }));
+    __MSGS = Array.isArray(j.messages) ? j.messages : [];
+    return __MSGS;
+  }
+
+  async function load() {
+    const q = $("#q").value.trim();
+    const list = (await fetchMessages()).filter((m) => match(m, q));
+
+    const tbody = document.getElementById("rows");
+    tbody.innerHTML = ""; // clear
+
+    for (const m of list) {
+      const tr = document.createElement("tr");
+
+      const tdId = document.createElement("td");
+      tdId.textContent = m.id;
+
+      const tdName = document.createElement("td");
+      tdName.textContent = m.name || "";
+
+      const tdEmail = document.createElement("td");
+      tdEmail.textContent = m.email || "";
+
+      const tdMsg = document.createElement("td");
+      tdMsg.className = "msg";
+      tdMsg.textContent = m.message || "";
+
+      const tdTime = document.createElement("td");
+      const span = document.createElement("span");
+      span.className = "muted";
+      span.textContent = m.created_at || "";
+      tdTime.appendChild(span);
+
+      tr.append(tdId, tdName, tdEmail, tdMsg, tdTime);
+      tbody.appendChild(tr);
+    }
+
+    $("#count").textContent = list.length ? `${list.length} result(s)` : "No results";
+  }
+
+  // Events
+    
+  $("#q").addEventListener("input", () => {
+    clearTimeout(window.__t);
+    window.__t = setTimeout(load, 300);
+  });
+
+  load();
+</script>
+
+  </body>
+</html>

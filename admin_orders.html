@@ -1,0 +1,364 @@
+<!-- Admin Orders Page -->
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Admin • Orders</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <link rel="stylesheet" href="admin.css" />
+
+    <style>
+      .toolbar {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        margin-bottom: 12px;
+        flex-wrap: wrap;
+      }
+      .right {
+        margin-left: auto;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+      }
+      th,
+      td {
+        padding: 10px;
+        border: 1px solid rgba(0, 0, 0, 0.12);
+        vertical-align: top;
+      }
+      .badge {
+        display: inline-block;
+        padding: 2px 8px;
+        border-radius: 999px;
+        border: 1px solid rgba(0, 0, 0, 0.15);
+        font-size: 12px;
+      }
+      .muted {
+        font-size: 12px;
+        color: #666;
+      }
+      .nowrap {
+        white-space: nowrap;
+      }
+      .actions {
+        display: flex;
+        gap: 6px;
+        align-items: center;
+      }
+      details summary {
+        cursor: pointer;
+      }
+      .loading {
+        opacity: 0.6;
+        pointer-events: none;
+      }
+      .nav_home {
+        background: #e74c3c;
+        color: #fff;
+        padding: 8px 14px;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+        font-weight: 600;
+        letter-spacing: 0.3px;
+        transition: 0.25s ease;
+        text-decoration: none;
+      }
+      .nav_home:hover {
+        background: #ff6655;
+        box-shadow: 0 4px 10px rgba(231, 76, 60, 0.3);
+        transform: translateY(-2px);
+        text-decoration: none;
+      }
+    </style>
+
+    <!-- Access check -->
+    <script>
+      (async () => {
+        try {
+          const r = await fetch("/api/auth/me", { credentials: "include" });
+          const { user } = await r.json();
+          if (!user) return (location.href = "login.html");
+          if (user.role !== "admin") return (location.href = "index.html");
+        } catch {
+          location.href = "login.html";
+        }
+      })();
+    </script>
+
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css"
+    />
+  </head>
+
+  <body class="wrap">
+    <a href="Admin.html" class="nav_home">
+      <i class="bi bi-house-door-fill"></i> Main
+    </a>
+
+    <h1>Orders</h1>
+
+    <!-- Filters -->
+    <section class="card">
+      <div class="toolbar">
+        <h2 style="margin: 0">Filters</h2>
+
+        <label for="status" class="muted">Status</label>
+        <select id="status">
+          <option value="">All</option>
+          <option value="pending">pending</option>
+          <option value="received">received</option>
+        </select>
+
+        <input id="q" placeholder="Search order #, email, name" />
+        <button id="apply" class="btn">Apply</button>
+        <button id="clear" class="btn">Clear</button>
+
+        <button id="exportCsv" class="btn right">
+          <i class="bi bi-file-earmark-spreadsheet"></i>
+          Export CSV
+        </button>
+
+        <span id="count" class="muted"></span>
+      </div>
+
+      <table>
+        <thead>
+          <tr>
+            <th class="nowrap">Order</th>
+            <th>User</th>
+            <th>Total</th>
+            <th>Status</th>
+            <th>Placed</th>
+            <th>Items</th>
+            <th class="nowrap">Action</th>
+          </tr>
+        </thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </section>
+
+    <script>
+      /* Helpers */
+      const $ = (s) => document.querySelector(s);
+      const fmtUSD = (c) => `$${(Number(c || 0) / 100).toFixed(2)}`;
+      const STATUSES = ["pending", "received"];
+      const esc = (s) =>
+        String(s ?? "").replace(
+          /[&<>"']/g,
+          (c) =>
+            ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])
+        );
+      let __ORDERS = [];
+
+      const displayName = (o) => {
+        if (o.customer) return o.customer;
+        const parts = [o.first_name, o.last_name].filter(Boolean);
+        return parts.join(" ");
+      };
+
+      const matchQuery = (o, q) => {
+        if (!q) return true;
+        q = q.toLowerCase();
+        return [o.order_number, o.id, o.email, displayName(o)]
+          .map((v) => String(v || "").toLowerCase())
+          .some((t) => t.includes(q));
+      };
+
+      const clientFilter = (orders, status, q) =>
+        orders
+          .filter((o) => (status ? o.status === status : true))
+          .filter((o) => matchQuery(o, q));
+
+      /* Fetch orders */
+      async function fetchOrders(status, q) {
+        const url = `/api/admin/orders?status=${encodeURIComponent(
+          status
+        )}&q=${encodeURIComponent(q)}`;
+        const r = await fetch(url, { credentials: "include" });
+        const j = await r.json().catch(() => ({ orders: [] }));
+        __ORDERS = Array.isArray(j.orders) ? j.orders : [];
+        return __ORDERS;
+      }
+
+      /* Load orders */
+      async function load() {
+        const status = $("#status").value;
+        const q = $("#q").value.trim();
+        const raw = await fetchOrders(status, q);
+        const orders = clientFilter(raw, status, q);
+
+        const rows = $("#rows");
+        rows.innerHTML = "";
+
+        $("#count").textContent = orders.length
+          ? `${orders.length} result(s)`
+          : "No results";
+
+        for (const o of orders) {
+          const tr = document.createElement("tr");
+          tr.innerHTML = `
+            <td class="nowrap">
+              <strong>${esc(o.order_number || o.id)}</strong>
+              <div class="muted">#${o.id}</div>
+            </td>
+            <td>
+              <div>${esc(displayName(o))}</div>
+              <div class="muted">${esc(o.email || "")}</div>
+            </td>
+            <td>${fmtUSD(o.total_cents)}</td>
+            <td><span class="badge">${esc(o.status)}</span></td>
+            <td class="nowrap">
+              ${o.placed_at ? `<div>${esc(o.placed_at)}</div>` : ""}
+              ${o.created_at ? `<div class="muted">${esc(o.created_at)}</div>` : ""}
+            </td>
+            <td>
+              <details data-id="${o.id}">
+                <summary>View <span class="muted">(items)</span></summary>
+                <div class="muted">Open to load items…</div>
+              </details>
+            </td>
+            <td class="actions">
+              <select class="st" data-id="${o.id}">
+                ${STATUSES.map(
+                  (s) =>
+                    `<option value="${s}" ${
+                      o.status === s ? "selected" : ""
+                    }>${s}</option>`
+                ).join("")}
+              </select>
+              <button class="btn save" data-id="${o.id}">Save</button>
+            </td>
+          `;
+          rows.appendChild(tr);
+        }
+      }
+
+      /* Load items */
+      document.addEventListener("toggle", async (e) => {
+        const d = e.target;
+        if (!(d instanceof HTMLDetailsElement) || !d.open) return;
+        const id = d.dataset.id;
+        if (!id || d.dataset.loaded === "1") return;
+
+        try {
+          const r = await fetch(`/api/admin/orders/${id}`, {
+            credentials: "include",
+          });
+          const { items = [] } = await r.json();
+          d.innerHTML = `
+            <summary>View (${items.length})</summary>
+            ${
+              items.length
+                ? items
+                    .map(
+                      (it) =>
+                        `<div>${esc(it.name)} <span class="muted">x${
+                          it.qty
+                        }</span> (${fmtUSD(it.price_cents)})</div>`
+                    )
+                    .join("")
+                : '<span class="muted">—</span>'
+            }
+          `;
+          d.dataset.loaded = "1";
+        } catch {
+          d.innerHTML = `<summary>View</summary><div class="muted">Unable to load items.</div>`;
+        }
+      });
+
+      /* CSV Export */
+      function exportOrdersCsv() {
+        const status = $("#status").value;
+        const q = $("#q").value.trim();
+        const data = clientFilter(__ORDERS, status, q);
+        if (!data.length) return alert("No matching orders.");
+
+        const header = [
+          "id",
+          "order_number",
+          "customer",
+          "email",
+          "total",
+          "status",
+          "placed_at",
+          "created_at",
+        ];
+
+        const lines = [header.join(",")];
+
+        for (const o of data) {
+          const row = [
+            o.id,
+            o.order_number,
+            displayName(o),
+            o.email,
+            (o.total_cents / 100).toFixed(2),
+            o.status,
+            o.placed_at,
+            o.created_at,
+          ].map((v) => `"${String(v || "").replace(/"/g, '""')}"`);
+          lines.push(row.join(","));
+        }
+
+        const blob = new Blob([lines.join("\r\n")], { type: "text/csv" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "orders.csv";
+        a.click();
+        URL.revokeObjectURL(url);
+      }
+
+      /* Status update */
+      document.getElementById("rows").addEventListener("click", async (e) => {
+        const btn = e.target.closest("button.save");
+        if (!btn) return;
+        const id = btn.dataset.id;
+        const status = document.querySelector(
+          `select.st[data-id="${id}"]`
+        ).value;
+
+        try {
+          await fetch(`/api/admin/orders/${id}/status`, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            credentials: "include",
+            body: JSON.stringify({ status }),
+          });
+          load();
+        } catch {
+          alert("Update failed");
+        }
+      });
+
+      /* Events */
+      $("#apply").addEventListener("click", load);
+      $("#clear").addEventListener("click", () => {
+        $("#status").value = "";
+        $("#q").value = "";
+        load();
+      });
+      $("#exportCsv").addEventListener("click", exportOrdersCsv);
+      $("#status").addEventListener("change", load);
+
+      $("#q").addEventListener("input", () => {
+        clearTimeout(window.__t);
+        window.__t = setTimeout(load, 300);
+      });
+
+      $("#q").addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          load();
+        }
+      });
+
+      load();
+    </script>
+  </body>
+</html>

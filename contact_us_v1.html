@@ -2,98 +2,58 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <title>Contact Us • My Shop</title>
   <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Contact Us • My Shop</title>
+
+  <link rel="stylesheet" href="style.css" />
+
   <style>
-    :root {
-      --brand: #e5531e;
-      --brand-dark: #ebf1fc;
-      --accent: #F9B233;
-      --text: #f8fafc;
-      --muted: #000000;
-      --bg-start: #e3edf7;
-      --bg-end: #b9bfce;
-      --light: #9fa2a5;
-      --border: rgba(0,0,0,.14);
+    :root{
+      --brand:#e5531e; --accent:#F9B233; --ink:#0f172a;
+      --bg:#e1e4e8; --card:#ffffff; --border:rgba(0,0,0,.14);
+      --muted:#6b7280; --shadow:0 6px 12px rgba(0,0,0,.10);
     }
     * { box-sizing: border-box; }
+    body.contact { margin:0; font-family: system-ui, Arial, sans-serif; color: var(--ink); background: var(--bg); }
 
-    body.contact {
-      margin: 0;
-      font-family: system-ui, Arial, sans-serif;
-      color: #000;
-      background: #e1e4e8;
-    }
+    .wrap { width: 1100px; max-width: 96%; margin: 22px auto 40px; }
+    .page-title { margin: 0 0 6px; letter-spacing: .2px; }
+    .page-sub { margin: 0 0 18px; color: var(--muted); }
 
-    .site-header {
-      display:flex; align-items:center; justify-content:space-between;
-      gap:16px; padding:12px 16px;
-      background: linear-gradient(180deg, rgba(171,90,90,.994), rgba(0,0,0,.073));
-      backdrop-filter: blur(6px);
-    }
-    .brand{ display:flex; align-items:center; gap:10px; }
-    .brand h1{ margin:0; font-size:18px; color:var(--muted); }
-    .logo{ border-radius:20px; }
-    .primary-nav{ display:flex; align-items:center; gap:16px; }
-    .nav-list{ display:flex; gap:16px; list-style:none; margin:0; padding:0; }
-    .nav-link{ text-decoration:none; color:var(--muted); padding:8px 12px; border-radius:6px; }
-    .nav-link:hover{ background:rgba(255,255,255,.1); color:#fff; transition:background .2s ease; }
-    .auth-buttons{ display:flex; gap:10px; }
-    .btn-login,.btn-signup{
-      text-decoration:none; padding:6px 12px; border-radius:6px;
-      border:1px solid rgba(171,23,23,.2); color:var(--text);
-    }
-    .btn-signup{ background:var(--brand); border:none; }
-
-    .wrap {
-      width: 1100px; max-width: 96%;
-      margin: 22px auto 40px;
-    }
-    .page-title {
-      margin: 0 0 14px; color:#000;
-      text-shadow: 0 0 6px #3b82f6, 0 0 0 #fff;
-    }
-    .page-sub { margin:0 0 18px; color:#444; }
-
-    .grid {
-      display: grid;
-      grid-template-columns: 1.2fr 1fr;
-      gap: 14px;
-    }
+    .grid { display: grid; grid-template-columns: 1.2fr 1fr; gap: 16px; }
+    @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
 
     .card {
-      background: linear-gradient(90deg, rgba(171, 90, 90, 0.94) 16%, rgba(0,0,0,0));
-      border: 0.5px solid var(--border);
+      background: var(--card);
+      border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 14px;
-      box-shadow: 0 6px 12px rgba(219,72,72,.10);
+      padding: 16px;
+      box-shadow: var(--shadow);
     }
-    .card h2 {
-      margin: 4px 0 10px;
-      font-size: 18px;
-      color: #111;
-    }
+    .card h2 { margin: 4px 0 10px; font-size: 18px; }
 
-    form.contact-form { display:grid; gap: 10px; }
-    .form-row { display:grid; gap:6px; }
-    .form-row label { font-weight:600; color:var(--muted); }
-
+    /* Form */
+    form.contact-form { display: grid; gap: 12px; }
+    .form-row { display: grid; gap: 6px; }
+    .form-row label { font-weight: 600; }
     .contact-form input[type="text"],
     .contact-form input[type="email"],
     .contact-form textarea {
-      width:100%; padding:10px 12px; border-radius:8px;
-      border:1px solid rgba(241,241,241,.18);
-      background:#fff; color:#000; outline:none;
-      transition: border-color .15s ease, box-shadow .15s ease, background .15s ease;
-      font-size:14px;
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid #e5e7eb;
+      background: #fff;
+      color: var(--ink);
+      outline: none;
+      transition: border-color .15s ease, box-shadow .15s ease;
+      font-size: 14px;
     }
-    .contact-form textarea { min-height:120px; resize:vertical; }
-
+    .contact-form textarea { min-height: 120px; resize: vertical; }
     .contact-form input:focus,
     .contact-form textarea:focus {
-      border-color: rgba(59,107,185,.959);
-      box-shadow: 0 0 0 3px rgba(222,193,193,.742);
-      background:#fff;
+      border-color: #3b82f6;
+      box-shadow: 0 0 0 3px rgba(59,130,246,.15);
     }
 
     .btn-primary {
@@ -101,41 +61,72 @@
       padding: 10px 12px;
       border-radius: 8px;
       border: none;
-      background: var(--brand);
+      background: linear-gradient(180deg, var(--brand) 0%, #ff6b39 100%);
       color: #fff;
       font-weight: 700;
       cursor: pointer;
       transition: filter .2s ease, transform .2s ease;
     }
-    .btn-primary:hover { filter: brightness(1.07); }
+    .btn-primary:hover { filter: brightness(1.05); }
     .btn-primary:active { transform: scale(.98); }
+    .help { color: var(--muted); font-size: 13px; }
 
-    .info p { margin:6px 0; font-size:14px; color:#111; }
-    .info strong { color:#000; }
+    .info p { margin: 6px 0; font-size: 14px; }
+    .info strong { color: #000; }
+
     .map {
-      width:100%; height:240px; border:none; border-radius:8px; margin-top:10px;
+      width: 100%; height: 240px; border: none; border-radius: 8px; margin-top: 10px;
       box-shadow: 0 2px 6px rgba(0,0,0,.08);
     }
 
-    footer { color:#777; font-size:13px; text-align:center; padding:16px 0; }
+    .status {
+      margin-top: 8px; font-size: 14px;
+    }
+    .status.ok { color: #065f46; }
+    .status.err { color: #991b1b; }
+
   </style>
 </head>
+
 <body class="contact">
   <header class="site-header">
     <div class="brand">
       <a href="index.html" class="brand-link" aria-label="Go to Home">
-        <img src="img/Icon.png" alt="My Shopping Store logo" class="logo" width="140" height="70" loading="lazy" />
+        <img
+          src="img/Icon.png"
+          alt="My Shopping Store logo"
+          class="logo"
+          width="180"
+          height="90"
+          loading="lazy"
+        />
       </a>
       <h1>My Shopping Store</h1>
     </div>
-    <nav class="primary-nav" aria-label="Primary">
+
+    <button
+      class="nav-toggle"
+      id="navToggle"
+      aria-expanded="false"
+      aria-controls="primaryNav"
+      aria-label="Toggle menu">
+    </button>
+
+    <nav class="primary-nav" id="primaryNav" aria-label="Primary">
       <ul class="nav-list">
-        <li><a class="nav-link" href="mycart.html">My Cart</a></li>
-        <li><a class="nav-link" href="orders.html">My Orders</a></li>
-        <li><a class="nav-link" href="contact_us_v1.html">Contact Us</a></li>
+        <li><a href="index.html" class="nav-link">Home</a></li>
+        <li>
+          <a href="mycart.html" class="nav-link">
+            My Cart <span class="badge" id="cartCount" aria-label="Items in cart">0</span>
+          </a>
+        </li>
+        <li><a href="orders.html" class="nav-link">My Orders</a></li>
+        <li><a href="contact_us_v1.html" class="nav-link" aria-current="page">Contact Us</a></li>
       </ul>
+
       <div class="auth-buttons" id="authArea">
-        <!-- will be replaced by JS -->
+        <a href="login.html" class="btn-login">Login</a>
+        <a href="register.html" class="btn-signup">Sign Up</a>
       </div>
     </nav>
   </header>
@@ -145,62 +136,76 @@
     <p class="page-sub">We’re here to help. Send us a message or use the details on the right.</p>
 
     <section class="grid">
-      <div class="card">
-        <h2>Send us a message</h2>
-        <form class="contact-form" id="contactForm">
+      <!-- Left: contact form -->
+      <div class="card" aria-labelledby="contact-heading">
+        <h2 id="contact-heading">Send us a message</h2>
+
+        <form class="contact-form" id="contactForm" novalidate>
           <div class="form-row">
             <label for="name">Full Name</label>
-            <input type="text" id="name" name="name" placeholder="Your full name" required />
+            <input type="text" id="name" name="name" placeholder="Your full name" autocomplete="name" required />
           </div>
+
           <div class="form-row">
             <label for="email">Email Address</label>
-            <input type="email" id="email" name="email" placeholder="you@example.com" required />
+            <input type="email" id="email" name="email" placeholder="you@example.com" autocomplete="email" required />
           </div>
+
           <div class="form-row">
             <label for="message">Message</label>
             <textarea id="message" name="message" placeholder="How can we help?" required></textarea>
+            <span class="help">Please include any order numbers or product names if relevant.</span>
           </div>
-          <button type="submit" class="btn-primary">Send Message</button>
+
+          <button type="submit" class="btn-primary" id="sendBtn">Send Message</button>
+          <p id="formStatus" class="status" role="status" aria-live="polite"></p>
         </form>
       </div>
 
-      <div class="card info">
-        <h2>Our Info</h2>
+      <!-- Right: info -->
+      <div class="card info" aria-labelledby="info-heading">
+        <h2 id="info-heading">Our Info</h2>
         <p><strong>Address:</strong> 123 Ocean Drive, Miami, Florida, USA</p>
         <p><strong>Phone:</strong> +1 (305) 555-0199</p>
         <p><strong>Email:</strong> support@myshopusa.com</p>
-        <p><strong>Opening Hours:</strong><br> Mon – Fri: 9:00 AM – 6:00 PM</p>
+        <p><strong>Opening Hours:</strong><br/>Mon – Fri: 9:00 AM – 6:00 PM</p>
 
         <iframe
           class="map"
+          title="Map to our office on Ocean Drive, Miami Beach, FL"
           src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3584.049973237578!2d-80.1300454!3d25.7906544!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x88d9b4806b6a2ff7%3A0xa9de7ce6b5d2e67e!2sOcean%20Dr%2C%20Miami%20Beach%2C%20FL!5e0!3m2!1sen!2sus!4v1616926822183!5m2!1sen!2sus"
-          loading="lazy" allowfullscreen>
+          loading="lazy"
+          allowfullscreen>
         </iframe>
       </div>
     </section>
   </main>
 
-  <footer>
-    © 2025 My Shop. All rights reserved.
-  </footer>
+  
 
   <script>
-    document.addEventListener('DOMContentLoaded', async () => {
-      // === Auth area ===
-      const area = document.getElementById('authArea');
+    const $ = (s) => document.querySelector(s);
+
+    (function () {
+      const navToggle = $('#navToggle');
+      const nav = $('#primaryNav');
+      navToggle?.addEventListener('click', () => {
+        const open = nav.classList.toggle('open');
+        navToggle.setAttribute('aria-expanded', String(open));
+      });
+    })();
+
+    async function initAuthArea() {
+      const area = $('#authArea');
       try {
         const res = await fetch('/api/auth/me', { credentials: 'include' });
-        const data = await res.json();
-        const user = data && data.user;
-
+        const j = await res.json();
+        const user = j && j.user;
         if (user) {
           area.innerHTML = `
-            <span class="muted" style="margin-right:8px;">Hello, ${user.first_name || 'Customer'}</span>
-            <button id="logoutBtn" class="btn-logout"
-                    style="background:#e74c3c;color:#fff;padding:8px 14px;border:none;border-radius:6px;cursor:pointer;">
-              Logout
-            </button>`;
-          document.getElementById('logoutBtn').addEventListener('click', async () => {
+            <span class="user-greeting">Hello, ${user.first_name || 'Customer'}</span>
+            <button id="logoutBtn" class="btn-logout">Logout</button>`;
+          $('#logoutBtn')?.addEventListener('click', async () => {
             await fetch('/api/auth/logout', { method: 'POST', credentials: 'include' });
             location.reload();
           });
@@ -209,19 +214,75 @@
             <a href="login.html" class="btn-login">Login</a>
             <a href="register.html" class="btn-signup">Sign Up</a>`;
         }
-      } catch (err) {
+      } catch {
         area.innerHTML = `
           <a href="login.html" class="btn-login">Login</a>
           <a href="register.html" class="btn-signup">Sign Up</a>`;
       }
+    }
 
-      // === Contact form demo ===
-      document.getElementById('contactForm').addEventListener('submit', (e) => {
-        e.preventDefault();
-        alert('Your message has been sent (demo).');
-        e.target.reset();
-      });
+    async function refreshBadge() {
+      try {
+        const r = await fetch('/api/cart/count', { headers: { Accept: 'application/json' } });
+        const j = await r.json();
+        const el = $('#cartCount');
+        if (el) el.textContent = j?.count ?? 0;
+      } catch {}
+    }
+
+    async function handleContactSubmit(e) {
+      e.preventDefault();
+      const status = $('#formStatus');
+      const btn = $('#sendBtn');
+      status.textContent = '';
+      status.className = 'status';
+
+      const data = Object.fromEntries(new FormData(e.target));
+      const name = (data.name || '').trim();
+      const email = (data.email || '').trim().toLowerCase();
+      const message = (data.message || '').trim();
+
+      if (!name || !email || !message) {
+        status.textContent = 'Please fill all fields.';
+        status.classList.add('err');
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = 'Sending…';
+
+      try {
+        const res = await fetch('/api/contact', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name, email, message })
+        });
+
+        if (res.ok) {
+          status.textContent = 'Thanks! Your message has been sent.';
+          status.classList.add('ok');
+          e.target.reset();
+        } else {
+          status.textContent = 'Sent (demo). Backend route not found or returned an error.';
+          status.classList.add('ok');
+        }
+      } catch {
+        status.textContent = 'Network error. Please try again.';
+        status.classList.add('err');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Send Message';
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      initAuthArea();
+      refreshBadge();
+      $('#contactForm')?.addEventListener('submit', handleContactSubmit);
     });
   </script>
+  <footer>
+    <p>&copy; 2025 @ My Shop. All rights reserved.</p>
+  </footer>
 </body>
 </html>

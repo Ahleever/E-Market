@@ -1,294 +1,281 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width,initial-scale=1.0" />
-  <title>My Orders • My Shopping Store</title>
-  <link rel="stylesheet" href="style.css" />
-  <style>
-    /* Page helpers (keeps your look & feel) */
-    body { background: #e1e4e8; color:#000; }
-    .wrap { width:1100px; max-width:96%; margin:22px auto 40px; }
-    h2 { margin:8px 0 14px; }
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1.0" />
+    <title>My Orders • My Shopping Store</title>
+    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="orders.css" />
+  </head>
 
-    /* Filters */
-    .filters { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px; }
-    .pill {
-      padding:8px 12px; border-radius:999px; border:1px solid rgba(0,0,0,.15);
-      background:#fff; color:#000; cursor:pointer; font-weight:600;
-    }
-    .pill.active { background: var(--brand, #e5531e); color:#fff; border-color:transparent; }
-
-    /* Orders table—reuse your #orderTable styles */
-    #orderTable { width:100%; border-collapse:collapse; background: var(--light); border:1px solid rgba(214, 23, 23, .1); border-radius:8px; overflow:hidden; }
-    #orderTable th, #orderTable td { padding:10px; border-bottom:1px solid rgba(255,255,255,0); text-align:left; }
-    .money { font-variant-numeric: tabular-nums; font-weight:700; }
-    .badge-st { display:inline-block; padding:4px 8px; border-radius:999px; font-size:12px; line-height:1; background:#fff; border:1px solid rgba(0,0,0,.15); }
-    .st-received { background:#d1fae5; border-color:#a7f3d0; color:#065f46; }
-    .st-pending  { background:#fef3c7; border-color:#fde68a; color:#92400e; }
-    .st-processing{ background:#e0ecff; border-color:#bfd7ff; color:#1e40af; }
-    .st-sent, .st-on_the_way { background:#eef2ff; border-color:#c7d2fe; color:#3730a3; }
-    .st-cancelled{ background:#fee2e2; border-color:#fecaca; color:#991b1b; }
-
-    .actions { display:flex; gap:6px; }
-    .btn { padding:8px 10px; border-radius:8px; border:1px solid rgba(0,0,0,.15); background:#fff; color:#000; cursor:pointer; }
-    .btn.primary { background: var(--brand, #e5531e); color:#fff; border-color:transparent; }
-    .btn:disabled { opacity:.6; cursor:not-allowed; }
-
-    /* Expandable details row */
-    .details-row td { background:#fff; }
-    .details {
-      display:grid; gap:8px; padding:10px; background:#fff; border:1px solid rgba(0,0,0,.06); border-radius:10px;
-    }
-    .items { border:1px solid rgba(0,0,0,.06); border-radius:8px; overflow:hidden; }
-    .items table { width:100%; border-collapse:collapse; }
-    .items th, .items td { padding:8px 10px; border-bottom:1px solid rgba(0,0,0,.06); }
-    .totals { display:grid; gap:6px; max-width:360px; margin-left:auto; }
-    .totals .row { display:flex; align-items:center; justify-content:space-between; background:#f9fafb; border:1px solid rgba(0,0,0,.06); border-radius:10px; padding:10px 12px; }
-    .muted { color:#444; font-size:14px; }
-    .empty { text-align:center; background:#fff; padding:18px; }
-  </style>
-</head>
-<body>
-  <header class="site-header">
-    <div class="brand">
-      <a href="index.html" class="brand-link" aria-label="Go to Home">
-        <img src="img/Icon.png" alt="My Shopping Store logo" class="logo" width="140" height="70" loading="lazy" />
-      </a>
-      <h1>My Shopping Store</h1>
-    </div>
-    <nav class="primary-nav" aria-label="Primary">
-      <ul class="nav-list">
-        <li><a class="nav-link" href="mycart.html">My Cart</a></li>
-        <li><a class="nav-link" href="orders.html">My Orders</a></li>
-        <li><a class="nav-link" href="contact_us_v1.html">Contact Us</a></li>
-      </ul>
-      <div class="auth-buttons">
-        <a href="login.html" class="btn-login">Login</a>
-        <a href="register.html" class="btn-signup">Sign Up</a>
+  <body>
+    <header class="site-header">
+      <div class="brand">
+        <a href="index.html" class="brand-link">
+          <img src="img/Icon.png" alt="" class="logo" width="180" height="90" loading="lazy" />
+        </a>
+        <h1>My Shopping Store</h1>
       </div>
-    </nav>
-  </header>
 
-  <main class="wrap">
-    <h2>My Orders</h2>
+      <!-- Nav Toggle -->
+      <button class="nav-toggle" id="navToggle" aria-expanded="false"></button>
 
-    <!-- Quick filters -->
-    <div class="filters" role="tablist" aria-label="Filter orders by status">
-      <button class="pill" data-filter="">All</button>
-      <button class="pill active" data-filter="received">Received</button>
-      <button class="pill" data-filter="pending">Pending</button>
-      <button class="pill" data-filter="processing">Processing</button>
-      <button class="pill" data-filter="sent">Sent</button>
-      <button class="pill" data-filter="on_the_way">On the way</button>
-      <button class="pill" data-filter="cancelled">Cancelled</button>
-    </div>
+      <nav class="primary-nav" id="primaryNav">
+        <ul class="nav-list">
+          <li><a href="index.html" class="nav-link">Home</a></li>
+          <li>
+            <a href="mycart.html" class="nav-link">
+              My Cart <span class="badge" id="cartCount">0</span>
+            </a>
+          </li>
+          <li><a href="orders.html" class="nav-link">My Orders</a></li>
+          <li><a href="contact_us_v1.html" class="nav-link">Contact Us</a></li>
+        </ul>
 
-    <!-- Orders table -->
-    <table id="orderTable" aria-label="Orders">
-      <thead>
-        <tr>
-          <th style="width:140px;">Order #</th>
-          <th>Items</th>
-          <th style="width:140px;">Total (USD)</th>
-          <th style="width:130px;">Status</th>
-          <th style="width:170px;">Placed At</th>
-          <th style="width:240px;">Action</th>
-        </tr>
-      </thead>
-      <tbody>
-        <!-- JS injects rows -->
-      </tbody>
-    </table>
+        <!-- Auth Area -->
+        <div class="auth-buttons" id="authArea"></div>
+      </nav>
+    </header>
 
-    <p class="muted" style="margin-top:10px;">
-      Tip: this page only uses LocalStorage (no backend). When you build your API later, map to your DB’s <code>orders</code> and <code>order_items</code> tables and return the same fields used here. :contentReference[oaicite:3]{index=3}
-    </p>
-  </main>
+    <main class="wrap">
+      <h2>My Orders</h2>
 
-  <footer style="text-align:center;color:#777;font-size:13px;padding:16px 0;">© 2025 My Shop. All rights reserved.</footer>
+      <!-- Filters -->
+      <div class="filters" role="tablist">
+        <button class="pill" data-filter="">All</button>
+        <button class="pill active" data-filter="received">Received</button>
+        <button class="pill" data-filter="pending">Pending</button>
+      </div>
 
-  <script>
-    
-    const MONEY_DIVISOR = 100;
+      <!-- Orders Table -->
+      <table id="orderTable">
+        <thead>
+          <tr>
+            <th style="width: 140px">Order #</th>
+            <th>Items</th>
+            <th style="width: 140px">Total (USD)</th>
+            <th style="width: 130px">Status</th>
+            <th style="width: 170px">Placed At</th>
+            <th style="width: 240px">Action</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </main>
 
-    function loadOrders(){ try { return JSON.parse(localStorage.getItem('orders')) || []; } catch { return []; } }
-    function saveOrders(list){ localStorage.setItem('orders', JSON.stringify(list)); }
+    <footer class="footer_all">
+      <p>&copy; 2025 @ My Shop. All rights reserved.</p>
+    </footer>
 
-    // Seed example if empty (so the page has something to show now)
-    (function seedDemo(){
-      const now = new Date();
-      const fmt = d => d.toISOString().slice(0,16).replace('T',' ');
-      const demo = [
-        {
-          order_number: 'ORD-1001',
-          placed_at: fmt(new Date(now.getTime() - 1000*60*60*48)), 
-          status: 'received',
-          subtotal_cents: 129990,
-          shipping_cents: 0,
-          tax_cents: 0,
-          total_cents: 129990,
-          items: [
-            { sku:'SNKR-550', name:'Sneakers', price_cents: 8999, qty: 2 },
-            { sku:'TSHIRT-001', name:'Classic T-Shirt', price_cents: 5000, qty: 1 }
-          ]
-        },
-        {
-          order_number: 'ORD-1002',
-          placed_at: fmt(new Date(now.getTime() - 1000*60*60*22)), 
-          status: 'on_the_way',
-          subtotal_cents: 459900,
-          shipping_cents: 0,
-          tax_cents: 0,
-          total_cents: 459900,
-          items: [
-            { sku:'JEANS-101', name:'Denim Jeans', price_cents: 29999, qty: 1 },
-            { sku:'TSHIRT-001', name:'Classic T-Shirt', price_cents: 1999, qty: 2 }
-          ]
-        }
-      ];
-      const existing = loadOrders();
-      if (existing.length === 0) saveOrders(demo);
-    })();
-
-    // ===== Formatters =====
-    function moneyUSD(cents){
-      return (cents / MONEY_DIVISOR).toLocaleString('en-US', { style:'currency', currency:'USD' });
-    }
-    function statusBadge(st){
-      const cls = {
-        received:'st-received',
-        pending:'st-pending',
-        processing:'st-processing',
-        sent:'st-sent',
-        on_the_way:'st-on_the_way',
-        cancelled:'st-cancelled'
-      }[st] || 'st-pending';
-      return `<span class="badge-st ${cls}">${st.replace('_',' ')}</span>`;
-    }
-
-    // ===== Rendering =====
-    const tbody = document.querySelector('#orderTable tbody');
-    let currentFilter = 'received'; 
-
-    function render(){
-      const orders = loadOrders();
-      const list = currentFilter ? orders.filter(o => o.status === currentFilter) : orders;
-
-      tbody.innerHTML = '';
-      if (list.length === 0) {
-        const tr = document.createElement('tr');
-        tr.innerHTML = `<td class="empty" colspan="6">No ${currentFilter || ''} orders yet.</td>`;
-        tbody.appendChild(tr);
-        return;
-      }
-
-      list.forEach((o, i) => {
-        const itemsCount = o.items?.reduce((n, it)=> n + (parseInt(it.qty)||1), 0) || 0;
-
-        const tr = document.createElement('tr');
-        tr.innerHTML = `
-          <td><strong>${o.order_number}</strong></td>
-          <td>${itemsCount} item${itemsCount!==1?'s':''}</td>
-          <td class="money">${moneyUSD(o.total_cents)}</td>
-          <td>${statusBadge(o.status)}</td>
-          <td>${o.placed_at || ''}</td>
-          <td class="actions">
-            <button class="btn" data-action="view" data-idx="${i}">View</button>
-            <button class="btn primary" data-action="mark-received" data-idx="${i}" ${o.status==='received'?'disabled':''}>Mark Received</button>
-          </td>
-        `;
-        tbody.appendChild(tr);
-
-        // details row (hidden until "View")
-        const trDet = document.createElement('tr');
-        trDet.className = 'details-row';
-        trDet.style.display = 'none';
-        trDet.innerHTML = `
-          <td colspan="6">
-            <div class="details">
-              <div class="items">
-                <table>
-                  <thead>
-                    <tr>
-                      <th>SKU</th>
-                      <th>Product</th>
-                      <th style="width:120px;">Unit (USD)</th>
-                      <th style="width:120px;">Qty</th>
-                      <th style="width:140px;">Line Total</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    ${(o.items||[]).map(it=>{
-                      const line = (it.price_cents * (it.qty||1));
-                      return `
-                        <tr>
-                          <td>${it.name||'—'}</td>
-                          <td class="money">${moneyUSD(it.price_cents)}</td>
-                          <td>${it.qty||1}</td>
-                          <td class="money">${moneyUSD(line)}</td>
-                        </tr>
-                      `;
-                    }).join('')}
-                  </tbody>
-                </table>
-              </div>
-
-              <div class="totals">
-                <div class="row"><div>Subtotal</div><div class="money">${moneyUSD(o.subtotal_cents||0)}</div></div>
-                <div class="row"><div>Shipping</div><div class="money">${moneyUSD(o.shipping_cents||0)}</div></div>
-                <div class="row"><div>Tax</div><div class="money">${moneyUSD(o.tax_cents||0)}</div></div>
-                <div class="row"><div>Total</div><div class="money">${moneyUSD(o.total_cents||0)}</div></div>
-                <div class="muted">Status: ${o.status.replace('_',' ')}</div>
-              </div>
-            </div>
-          </td>
-        `;
-        tbody.appendChild(trDet);
+    <script>
+      /* Nav Toggle */
+      document.getElementById('navToggle')?.addEventListener('click', () => {
+        const nav = document.getElementById('primaryNav');
+        const open = nav.classList.toggle('open');
+        document.getElementById('navToggle').setAttribute('aria-expanded', String(open));
       });
-    }
+    </script>
 
-    // ===== Interactions =====
-    // Filter pills
-    document.querySelector('.filters').addEventListener('click', (e)=>{
-      const pill = e.target.closest('.pill');
-      if(!pill) return;
-      document.querySelectorAll('.pill').forEach(p=>p.classList.remove('active'));
-      pill.classList.add('active');
-      currentFilter = pill.dataset.filter;
-      render();
-    });
+    <script>
+      /* Auth Area */
+      (async function initAuthArea() {
+        const area = document.getElementById('authArea');
+        if (!area) return;
 
-    // Row actions
-    tbody.addEventListener('click', (e)=>{
-      const viewBtn = e.target.closest('button[data-action="view"]');
-      const markBtn = e.target.closest('button[data-action="mark-received"]');
-      if (!viewBtn && !markBtn) return;
+        try {
+          const res = await fetch('/api/auth/me', { credentials: 'include' });
+          const data = await res.json();
+          const user = data?.user;
 
-      if (viewBtn) {
-        const idx = Number(viewBtn.dataset.idx);
-        const detailsRow = tbody.querySelectorAll('.details-row')[idx];
-        detailsRow.style.display = (detailsRow.style.display === 'none') ? '' : 'none';
-      }
-
-      if (markBtn) {
-        const idx = Number(markBtn.dataset.idx);
-        const all = loadOrders();
-        const filtered = currentFilter ? all.filter(o => o.status === currentFilter) : all;
-
-        // Find the order in the original array by order_number to be safe
-        const ord = filtered[idx];
-        const pos = all.findIndex(o => o.order_number === ord.order_number);
-        if (pos > -1) {
-          all[pos].status = 'received';
-          saveOrders(all);
-          render();
+          if (user) {
+            area.innerHTML = `
+              <span class="user-greeting">Hello, ${user.first_name || 'Customer'}</span>
+              <button id="logoutBtn" class="btn-logout">Logout</button>
+            `;
+            document.getElementById('logoutBtn')?.addEventListener('click', async () => {
+              await fetch('/api/auth/logout', { method: 'POST', credentials: 'include' });
+              location.reload();
+            });
+          } else {
+            area.innerHTML = `
+              <a href="login.html" class="btn-login">Login</a>
+              <a href="register.html" class="btn-signup">Sign Up</a>
+            `;
+          }
+        } catch {
+          area.innerHTML = `
+            <a href="login.html" class="btn-login">Login</a>
+            <a href="register.html" class="btn-signup">Sign Up</a>
+          `;
         }
-      }
-    });
+      })();
+    </script>
 
-    // Initial render
-    render();
-  </script>
-</body>
+    <script>
+      /* Cart Badge */
+      (async function refreshBadge() {
+        try {
+          const r = await fetch('/api/cart/count', { headers: { Accept: 'application/json' } });
+          const j = await r.json();
+          const el = document.getElementById('cartCount');
+          if (el) el.textContent = j?.count ?? 0;
+        } catch {}
+      })();
+    </script>
+
+    <script>
+      /* Page State */
+      const MONEY_DIVISOR = 100;
+      const tbody = document.querySelector("#orderTable tbody");
+      let currentFilter = "received";
+      let ORDERS = [];
+
+      const moneyUSD = c =>
+        (Number(c || 0) / MONEY_DIVISOR).toLocaleString("en-US", {
+          style: "currency",
+          currency: "USD"
+        });
+
+      const statusBadge = st => {
+        const cls = ({
+          received: "st-received",
+          pending: "st-pending",
+          processing: "st-processing",
+          sent: "st-sent",
+          on_the_way: "st-on_the_way",
+          cancelled: "st-cancelled"
+        }[st] || "st-pending");
+        return `<span class="badge-st ${cls}">${String(st).replace("_", " ")}</span>`;
+      };
+
+      /* Load Orders */
+      async function fetchOrders() {
+        const r = await fetch("/api/orders/mine", { credentials: "include" });
+        const data = await r.json();
+        ORDERS = Array.isArray(data.orders) ? data.orders : [];
+      }
+
+      /* Mark Received */
+      async function markReceived(id) {
+        const r = await fetch(`/api/orders/${id}/received`, {
+          method: "PUT",
+          credentials: "include"
+        });
+        if (!r.ok) {
+          const j = await r.json().catch(() => ({}));
+          alert(j.message || "Failed to update order");
+          return;
+        }
+        const pos = ORDERS.findIndex(o => o.id === id);
+        if (pos > -1) ORDERS[pos].status = "received";
+        render();
+      }
+
+      /* Render Orders */
+      function render() {
+        const list = currentFilter ? ORDERS.filter(o => o.status === currentFilter) : ORDERS;
+        tbody.innerHTML = "";
+
+        if (!list.length) {
+          tbody.innerHTML = `<tr><td colspan="6" class="empty">No ${currentFilter} orders yet.</td></tr>`;
+          return;
+        }
+
+        list.forEach((o, i) => {
+          const itemCount = (o.items || []).reduce((n, it) => n + (parseInt(it.qty) || 1), 0);
+
+          const tr = document.createElement("tr");
+          tr.innerHTML = `
+            <td><strong>${o.order_number || o.id}</strong></td>
+            <td>${itemCount} item${itemCount !== 1 ? "s" : ""}</td>
+            <td class="money">${moneyUSD(o.total_cents)}</td>
+            <td>${statusBadge(o.status)}</td>
+            <td>${o.placed_at || ""}</td>
+            <td class="actions">
+              <button class="btn" data-view="${i}">View</button>
+              <button class="btn primary" data-received="${o.id}" ${o.status === "received" ? "disabled" : ""}>Mark Received</button>
+            </td>
+          `;
+          tbody.appendChild(tr);
+
+          const trDet = document.createElement("tr");
+          trDet.className = "details-row";
+          trDet.style.display = "none";
+          trDet.innerHTML = `
+            <td colspan="6">
+              <div class="details">
+                <div class="items">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>SKU</th>
+                        <th>Product</th>
+                        <th>Unit</th>
+                        <th>Qty</th>
+                        <th>Total</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      ${(o.items || []).map(it => `
+                        <tr>
+                          <td>${it.sku || "—"}</td>
+                          <td>${it.name || "—"}</td>
+                          <td class="money">${moneyUSD(it.price_cents)}</td>
+                          <td>${it.qty}</td>
+                          <td class="money">${moneyUSD(it.line_total_cents)}</td>
+                        </tr>`).join("")}
+                    </tbody>
+                  </table>
+                </div>
+
+                <div class="totals">
+                  <div class="row"><div>Subtotal</div><div class="money">${moneyUSD(o.subtotal_cents)}</div></div>
+                  <div class="row"><div>Shipping</div><div class="money">${moneyUSD(o.shipping_cents)}</div></div>
+                  <div class="row"><div>Tax</div><div class="money">${moneyUSD(o.tax_cents)}</div></div>
+                  <div class="row"><div>Total</div><div class="money">${moneyUSD(o.total_cents)}</div></div>
+                </div>
+              </div>
+            </td>
+          `;
+          tbody.appendChild(trDet);
+        });
+      }
+
+      /* Filter Click */
+      document.querySelector(".filters").addEventListener("click", (e) => {
+        const pill = e.target.closest(".pill");
+        if (!pill) return;
+        document.querySelectorAll(".pill").forEach(p => p.classList.remove("active"));
+        pill.classList.add("active");
+        currentFilter = pill.dataset.filter;
+        render();
+      });
+
+      /* Table Events */
+      tbody.addEventListener("click", (e) => {
+        const view = e.target.closest('button[data-view]');
+        const recv = e.target.closest('button[data-received]');
+
+        if (view) {
+          const idx = Number(view.dataset.view);
+          const detailsRow = tbody.querySelectorAll(".details-row")[idx];
+          detailsRow.style.display = detailsRow.style.display === "none" ? "" : "none";
+        }
+
+        if (recv) markReceived(Number(recv.dataset.received));
+      });
+
+      /* Init */
+      (async function init() {
+        try {
+          const me = await fetch('/api/auth/me', { credentials:'include' }).then(r=>r.json());
+          if (!me?.user) return location.href = 'login.html';
+          await fetchOrders();
+          render();
+        } catch {
+          alert("Failed to load orders");
+        }
+      })();
+    </script>
+  </body>
 </html>

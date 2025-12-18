@@ -3,39 +3,43 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>My Shop</title>
+    <title>My Shop • Categories</title>
     <link rel="stylesheet" href="style.css" />
-
-    <!-- 🧠 Shared cart + badge logic -->
-    <script>
-      // Shared cart helpers
-      function getCart() {
-        try { return JSON.parse(localStorage.getItem('cart')) || []; }
-        catch { return []; }
-      }
-      function setCart(c) {
-        localStorage.setItem('cart', JSON.stringify(c));
-        const cc = document.getElementById('cartCount');
-        if (cc) cc.textContent = c.length;
-      }
-      function initCartBadge() {
-        const cc = document.getElementById('cartCount');
-        if (cc) cc.textContent = getCart().length;
+    <style>
+      .category-card {
+        display: block;
+        border: 2px solid #ddd;
+        border-radius: 14px;
+        padding: 35px 25px;
+        text-align: center;
+        text-decoration: none;
+        color: #333;
+        background: linear-gradient(180deg, #ff4d4d 0%, #ffffff 90%);
+        transition: all 0.25s ease-in-out;
+        cursor: pointer;
       }
 
-      // Keep cart badge synced across all tabs
-      window.addEventListener('storage', (e) => {
-        if (e.key === 'cart') {
-          const next = (() => { try { return JSON.parse(e.newValue) || []; } catch { return []; }})();
-          const cc = document.getElementById('cartCount');
-          if (cc) cc.textContent = next.length;
-        }
-      });
+      .category-card:hover {
+        transform: scale(1.05);
+        border-color: #ff4d4d;
+        box-shadow: 0 6px 14px rgba(255, 77, 77, 0.3);
+        background: linear-gradient(180deg, #ffffff 0%, #ff4d4d 90%);
+        color: #000;
+      }
 
-      document.addEventListener('DOMContentLoaded', initCartBadge);
-    </script>
+      .category-card h3 {
+        font-size: 1.4rem;
+        margin-bottom: 10px;
+        text-transform: capitalize;
+      }
+
+      .category-card p {
+        color: #444;
+        font-size: 1rem;
+        margin: 0;
+      }
+    </style>
   </head>
-
   <body class="home">
     <header class="site-header">
       <div class="brand">
@@ -52,28 +56,29 @@
         <h1>My Shopping Store</h1>
       </div>
 
-      <!-- Mobile toggle -->
       <button
         class="nav-toggle"
         id="navToggle"
         aria-expanded="false"
         aria-controls="primaryNav"
-        aria-label="Toggle menu">
-      </button>
+        aria-label="Toggle menu"
+      ></button>
 
       <nav class="primary-nav" id="primaryNav" aria-label="Primary">
         <ul class="nav-list">
+          <li><a href="index.html" class="nav-link">Home</a></li>
           <li>
             <a href="mycart.html" class="nav-link">
               My Cart
-              <span class="badge" id="cartCount">0</span>
+              <span class="badge" id="cartCount" aria-label="Items in cart"
+                >0</span
+              >
             </a>
           </li>
           <li><a href="orders.html" class="nav-link">My Orders</a></li>
           <li><a href="contact_us_v1.html" class="nav-link">Contact Us</a></li>
+          <li><a href="shop.html" class="nav-link">All Products</a></li>
         </ul>
-
-        <!-- Auth area will be swapped by JS based on session -->
         <div class="auth-buttons" id="authArea">
           <a href="login.html" class="btn-login">Login</a>
           <a href="register.html" class="btn-signup">Sign Up</a>
@@ -82,148 +87,115 @@
     </header>
 
     <main>
-      <ul class="products" id="productsList" role="list">
-        <!-- products will be rendered here -->
-      </ul>
-
-      <!-- Order Section -->
-      <section class="order">
-        <h2>My Order</h2>
-        <table id="orderTable">
-          <thead>
-            <tr>
-              <th>Product</th>
-              <th>Unit Price</th>
-              <th>Quantity</th>
-              <th>Total</th>
-              <th>Action</th>
-            </tr>
-          </thead>
-          <tbody></tbody>
-          <tfoot>
-            <tr>
-              <th colspan="3" class="grand-label">Grand Total</th>
-              <td id="grandTotalCell">$0</td>
-              <td></td>
-            </tr>
-          </tfoot>
-        </table>
-        <div class="order-actions">
-          <button id="submitOrderBtn">Submit Order</button>
-          <button id="cancelOrderBtn" class="secondary">Cancel Order</button>
-        </div>
+      <section>
+        <h2>Shop by Category</h2>
+        <ul
+          id="categoriesList"
+          class="products"
+          role="list"
+          style="
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 24px;
+            margin: 0;
+            padding: 0;
+            list-style: none;
+          "
+        ></ul>
       </section>
     </main>
 
-    <footer>
-      <p>&copy; 2025 My Shop. All rights reserved.</p>
-    </footer>
-
-    <!-- Main JS -->
     <script>
-      const fmt = cents => `$${(cents / 100).toFixed(2)}`;
+      const $ = (s) => document.querySelector(s);
 
-      // 🧠 keep using getCart()/setCart() from shared script above
-      function getCart() {
-        try { return JSON.parse(localStorage.getItem('cart')) || []; }
-        catch { return []; }
-      }
-
-      // Mobile nav toggle
-      (function () {
-        const navToggle = document.getElementById('navToggle');
-        const nav = document.getElementById('primaryNav');
-        navToggle?.addEventListener('click', () => {
-          const open = nav.classList.toggle('open');
-          navToggle.setAttribute('aria-expanded', String(open));
-        });
-      })();
-
-      // Auth state & header swap
+      // auth
       let sessionUser = null;
       async function initAuthArea() {
         try {
-          const r = await fetch('/api/auth/me');
+          const r = await fetch("/api/auth/me");
           const j = await r.json();
-          const authArea = document.getElementById('authArea');
-
+          const authArea = $("#authArea");
           if (j?.user) {
             sessionUser = j.user;
+            if (sessionUser.role === "admin") {
+              window.location.href = "Admin.html";
+              return;
+            }
             authArea.innerHTML = `
-              <span class="muted" style="margin-right:8px;">Hello, ${sessionUser.first_name || 'Customer'}</span>
-              <button id="logoutBtn" class="btn-logout"
-                      style="background:#e74c3c;color:#fff;padding:8px 14px;border:none;border-radius:6px;cursor:pointer;">
-                Logout
-              </button>`;
-            document.getElementById('logoutBtn')?.addEventListener('click', async () => {
-              await fetch('/api/auth/logout', { method:'POST' });
+          <span class="user-greeting" style="margin-right:8px;">Hello, ${
+            sessionUser.first_name || "Customer"
+          }</span>
+          <button id="logoutBtn" class="btn-logout">Logout</button>
+        `;
+            $("#logoutBtn")?.addEventListener("click", async () => {
+              await fetch("/api/auth/logout", { method: "POST" });
               location.reload();
             });
+          } else {
+            sessionUser = null;
           }
-        } catch (e) {
-          console.warn('Auth check failed:', e);
+        } catch {
+          sessionUser = null;
         }
       }
 
-      // Load products
-      async function loadProducts() {
-        const ul = document.getElementById('productsList');
-        ul.innerHTML = '<li>Loading products…</li>';
-
+      // cart badge
+      async function refreshBadge() {
         try {
-          const res = await fetch('/api/products');
-          const { ok, products } = await res.json();
-          if (!ok) throw new Error('Failed to load');
-
-          ul.innerHTML = '';
-          products.forEach(p => {
-            const li = document.createElement('li');
-            li.className = 'product';
-            li.innerHTML = `
-              <p class="name">${p.name}</p>
-              <p class="price"><data value="${p.price_cents}">${fmt(p.price_cents)}</data></p>
-              <button type="button" class="add-to-cart" data-id="${p.id}" data-name="${p.name}" data-price_cents="${p.price_cents}">
-                Add to Cart
-              </button>`;
-            ul.appendChild(li);
+          const r = await fetch("/api/cart/count", {
+            headers: { Accept: "application/json" },
           });
-
-          attachProductHandlers();
-        } catch (e) {
-          ul.innerHTML = '<li style="color:red;">Failed to load products.</li>';
-          console.error(e);
-        }
+          const j = await r.json();
+          const el = $("#cartCount");
+          if (el) el.textContent = j?.count ?? 0;
+        } catch {}
       }
 
-      function attachProductHandlers() {
-        const requireCustomerOrRedirect = (cb) => (ev) => {
-          if (!sessionUser) {
-            window.location.href = 'login.html';
+      // categories
+      async function loadCategories() {
+        const ul = document.getElementById("categoriesList");
+        ul.innerHTML =
+          '<li style="list-style:none;padding:10px;">Loading categories…</li>';
+        try {
+          const res = await fetch("/api/products/categories");
+          const { ok, categories, message } = await res.json();
+          if (!ok) throw new Error(message || "Failed to load categories");
+
+          if (!categories.length) {
+            ul.innerHTML = '<li style="padding:10px;">No categories yet.</li>';
             return;
           }
-          cb(ev);
-        };
 
-        document.querySelectorAll('.add-to-cart').forEach(btn => {
-          btn.addEventListener('click', requireCustomerOrRedirect((e) => {
-            const b = e.currentTarget;
-            const cart = getCart();
-            cart.push({
-              id: Number(b.dataset.id),
-              name: b.dataset.name,
-              price_cents: Number(b.dataset.price_cents),
-              qty: 1
-            });
-            setCart(cart); // updates badge and saves
-            alert('Added to cart!');
-          }));
-        });
+          ul.innerHTML = "";
+          categories.forEach((c) => {
+            const li = document.createElement("li");
+            li.innerHTML = `
+          <a href="shop.html?category=${encodeURIComponent(
+            c.category
+          )}" class="category-card">
+            <h3>${c.category.replaceAll("_", " ")}</h3>
+            <p>${c.count} item(s)</p>
+          </a>
+        `;
+            ul.appendChild(li);
+          });
+        } catch (e) {
+          console.error(e);
+          ul.innerHTML =
+            '<li style="padding:10px;color:red;">Failed to load categories.</li>';
+        }
       }
 
       (async function boot() {
         await initAuthArea();
-        await loadProducts();
+        await refreshBadge();
+        await loadCategories();
       })();
     </script>
+
+      <footer class="footer_all">
+        <p>&copy; 2025 @ My Shop. All rights reserved.</p>
+      </footer>
+  
   </body>
 </html>

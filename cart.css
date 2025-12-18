@@ -1,0 +1,144 @@
+.cart-page main {
+  padding: 20px 0;
+}
+
+.cart-page .container {
+  width: 1100px;
+  max-width: 96%;
+  margin: 28px auto;
+  color: #000;
+}
+
+/* Cart Card */
+.cart-page .cart-card {
+  margin-top: 28px;
+  background: #fff;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+}
+
+/* Header */
+.cart-page .cart-card > header {
+  padding: 12px 14px;
+  font-weight: 700;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: linear-gradient(
+    90deg,
+    var(--brand, #e5531e),
+    rgba(255, 255, 255, 0.8)
+  );
+  color: #111;
+}
+
+/* Muted text */
+.cart-page .muted {
+  color: #555;
+  font-size: 14px;
+}
+
+/* Table */
+.cart-page table {
+  width: 100%;
+  border-collapse: collapse;
+  background: #fff;
+}
+
+.cart-page th,
+.cart-page td {
+  padding: 10px;
+  text-align: left;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+  color: #000;
+}
+
+.cart-page th.idx,
+.cart-page td.idx {
+  width: 60px;
+  text-align: center;
+}
+
+/* Quantity input */
+.cart-page .qty-input {
+  width: 64px;
+  text-align: center;
+  padding: 6px 8px;
+  border-radius: 6px;
+  border: 1px solid rgba(0, 0, 0, 0.15);
+  background: #fff;
+  color: #000;
+}
+
+/* Money format */
+.cart-page .money {
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  color: #000;
+}
+
+/* Totals Section */
+.cart-page .totals {
+  padding: 14px;
+  display: grid;
+  gap: 6px;
+  max-width: 360px;
+  margin-left: auto;
+}
+
+.cart-page .totals .row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #f9fafb;
+  border: 1px solid rgba(0, 0, 0, 0.06);
+  border-radius: 10px;
+  padding: 10px 12px;
+}
+
+/* Buttons */
+.cart-page .btn {
+  padding: 8px 12px;
+  border-radius: 8px;
+  border: 1px solid rgba(0, 0, 0, 0.15);
+  background: var(--brand, #e5531e);
+  color: #fff;
+  cursor: pointer;
+  font-weight: 600;
+  transition: all 0.2s ease;
+}
+
+.cart-page .btn:hover {
+  filter: brightness(1.1);
+  transform: translateY(-1px);
+}
+
+.cart-page .btn.secondary {
+  background: #334155;
+}
+
+.cart-page .btn.danger {
+  background: #b91c1c;
+}
+
+.cart-page .btn[disabled] {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.cart-page .right {
+  margin-left: auto;
+}
+
+/* Cart Actions */
+.cart-page .cart-actions {
+  padding: 10px 14px;
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  background: #fafafa;
+  border-top: 1px solid rgba(0, 0, 0, 0.05);
+}

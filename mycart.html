@@ -1,105 +1,73 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1.0" />
   <title>My Cart</title>
   <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="cart.css" />
 
-  <!-- Auth gate: redirect guests -->
+  <!-- Auth Check -->
   <script>
     (async () => {
       try {
-        const r = await fetch('/api/auth/me');
+        const r = await fetch('/api/auth/me', { credentials: 'include' });
         const { user } = await r.json();
         if (!user) window.location.href = 'login.html';
-      } catch { window.location.href = 'login.html'; }
+      } catch {
+        window.location.href = 'login.html';
+      }
     })();
   </script>
-
-  <!-- Shared cart helpers + badge sync -->
-  <script>
-    function getCart() {
-      try { return JSON.parse(localStorage.getItem('cart')) || []; }  // <-- use 'cart'
-      catch { return []; }
-    }
-    function setCart(c) {
-      localStorage.setItem('cart', JSON.stringify(c));                // <-- use 'cart'
-      const cc = document.getElementById('cartCount');
-      if (cc) cc.textContent = c.length;
-    }
-    function initCartBadge() {
-      const cc = document.getElementById('cartCount');
-      if (cc) cc.textContent = getCart().length;
-    }
-    window.addEventListener('storage', (e) => {
-      if (e.key === 'cart') {
-        const next = (() => { try { return JSON.parse(e.newValue) || []; } catch { return []; }})();
-        const cc = document.getElementById('cartCount');
-        if (cc) cc.textContent = next.length;
-      }
-    });
-    document.addEventListener('DOMContentLoaded', initCartBadge);
-  </script>
-
-  <style>
-    body { background: linear-gradient(180deg, #b91c1c 0%, #ffffff 100%); min-height: 100vh; }
-    .container { width:1100px; max-width:96%; margin:28px auto; }
-    .cart-card { margin-top:28px; background:#fff; border:1px solid rgba(0,0,0,.08); border-radius:12px; overflow:hidden; }
-    .cart-card header { padding:12px 14px; font-weight:700; border-bottom:1px solid rgba(0,0,0,.06); display:flex; align-items:center; justify-content:space-between; }
-    .cart-actions { padding:10px 14px; display:flex; gap:10px; flex-wrap:wrap; }
-    table { width:100%; border-collapse:collapse; background:#fff; }
-    th, td { padding:10px; text-align:left; border-bottom:1px solid rgba(0,0,0,.06); color:#000; }
-    .qty-wrap { display:inline-flex; align-items:center; gap:6px; }
-    .qty-btn { width:28px; height:28px; border-radius:6px; border:1px solid rgba(0,0,0,.15); background:#fff; cursor:pointer; color:#000; }
-    .qty-input { width:56px; text-align:center; padding:6px 8px; border-radius:6px; border:1px solid rgba(0,0,0,.15); background:#fff; color:#000; }
-    .money { font-variant-numeric: tabular-nums; font-weight:700; color:#000; }
-    .totals { padding:14px; display:grid; gap:6px; max-width:360px; margin-left:auto; }
-    .totals .row { display:flex; align-items:center; justify-content:space-between; background:#f9fafb; border:1px solid rgba(0,0,0,.06); border-radius:10px; padding:10px 12px; }
-    .muted { color:#555; font-size:14px; }
-  </style>
 </head>
+
 <body class="cart-page">
+
+  <!-- Header -->
   <header class="site-header">
     <div class="brand">
-      <a href="index.html" class="brand-link" aria-label="Go to Home">
-        <img src="img/Icon.png" alt="My Shopping Store" width="120" height="60" />
+      <a href="index.html" class="brand-link">
+        <img src="img/Icon.png" alt="" class="logo" width="180" height="90" loading="lazy" />
       </a>
       <h1>My Shopping Store</h1>
     </div>
 
-    <nav class="primary-nav" aria-label="Primary">
+    <button class="nav-toggle" id="navToggle" aria-expanded="false"></button>
+
+    <nav class="primary-nav" id="primaryNav">
       <ul class="nav-list">
+        <li><a href="index.html" class="nav-link">Home</a></li>
         <li>
-          <!-- FIX: link to mycart.html and live badge -->
-          <a href="mycart.html" class="nav-link">My Cart
-            <span id="cartCount" class="badge">0</span>
+          <a href="mycart.html" class="nav-link">
+            My Cart <span class="badge" id="cartCount">0</span>
           </a>
         </li>
         <li><a href="orders.html" class="nav-link">My Orders</a></li>
         <li><a href="contact_us_v1.html" class="nav-link">Contact Us</a></li>
       </ul>
-      <div class="auth-buttons"></div>
+      <div class="auth-buttons" id="authArea"></div>
     </nav>
   </header>
 
+  <!-- Cart Layout -->
   <main class="container">
     <section class="cart-card" id="miniCart">
       <header>
         <span>Your Cart</span>
-        <small class="muted">Prices in <b>USD</b> (stored as cents)</small>
+        <small class="muted">Prices in <b>USD</b></small>
       </header>
 
       <div class="cart-body">
-        <table id="cartTable" aria-label="Shopping cart items">
+        <table id="cartTable">
           <thead>
             <tr>
-              <th style="width:60px;">#</th>
+              <th class="idx">#</th>
               <th>Product</th>
-              <th style="width:140px;">Unit Price (USD)</th>
-              <th style="width:180px;">Quantity</th>
-              <th style="width:160px;">Line Total (USD)</th>
-              <th style="width:120px;">Action</th>
+              <th>Unit Price</th>
+              <th>Qty</th>
+              <th>Total</th>
+              <th>Action</th>
             </tr>
           </thead>
           <tbody></tbody>
@@ -107,127 +75,240 @@
       </div>
 
       <div class="cart-actions">
-        <button id="clearCartBtn" class="btn" style="background:#334155;">🧹 Clear Cart</button>
+        <button id="clearCartBtn" class="btn secondary">Clear Cart</button>
+        <button id="checkoutBtn" class="btn right" disabled>Submit order</button>
       </div>
 
-      <div class="totals" aria-label="Totals">
-        <div class="row"><div>Subtotal</div><div id="subtotal" class="money">$0.00</div></div>
-        <div class="row"><div>Shipping</div><div id="shipping" class="money">$0.00</div></div>
-        <div class="row"><div>Tax</div><div id="tax" class="money">$0.00</div></div>
-        <div class="row"><div>Total</div><div id="grandTotal" class="money">$0.00</div></div>
-        <div class="muted">LocalStorage-only demo.</div>
+      <div class="totals">
+        <div class="row">
+          <div>Subtotal</div>
+          <div id="subtotal" class="money">$0.00</div>
+        </div>
+        <div class="row">
+          <div>Shipping</div>
+          <div id="shipping" class="money">$0.00</div>
+        </div>
+        <div class="row">
+          <div>Tax</div>
+          <div id="tax" class="money">$0.00</div>
+        </div>
+        <div class="row">
+          <div>Total</div>
+          <div id="grandTotal" class="money">$0.00</div>
+        </div>
       </div>
     </section>
   </main>
 
+  <!-- Cart Script -->
   <script>
-    // === Cart page logic (uses the shared 'cart' key) ===
-    const tbody = document.querySelector('#cartTable tbody');
-    const subtotalEl = document.getElementById('subtotal');
-    const shippingEl = document.getElementById('shipping');
-    const taxEl = document.getElementById('tax');
-    const grandEl = document.getElementById('grandTotal');
+    const fmtUSD = c => (Number(c ?? 0) / 100).toLocaleString('en-US', { style: 'currency', currency: 'USD' });
 
-    const fmtUSD = cents => (cents/100).toLocaleString('en-US', { style:'currency', currency:'USD' });
+    const els = {
+      tbody: document.querySelector('#cartTable tbody'),
+      subtotal: document.getElementById('subtotal'),
+      shipping: document.getElementById('shipping'),
+      tax: document.getElementById('tax'),
+      grand: document.getElementById('grandTotal'),
+      cartCount: document.getElementById('cartCount'),
+      clearBtn: document.getElementById('clearCartBtn'),
+      checkoutBtn: document.getElementById('checkoutBtn'),
+    };
 
-    function renderCart() {
-      const items = getCart();
-      tbody.innerHTML = '';
+    let cartItems = [];
+    let selected = new Set();
 
+    async function refreshBadge() {
+      try {
+        const r = await fetch('/api/cart/count');
+        const j = await r.json();
+        els.cartCount.textContent = j?.count ?? 0;
+      } catch {}
+    }
+
+    /* Totals */
+    function computeTotals(items) {
+      const subtotal = items.reduce((sum, it) => sum + (it.price_cents * it.qty), 0);
+      return { subtotal, shipping: 0, tax: 0, total: subtotal };
+    }
+
+    function updateTotalsUI(items) {
+      const { subtotal, shipping, tax, total } = computeTotals(items);
+      els.subtotal.textContent = fmtUSD(subtotal);
+      els.shipping.textContent = fmtUSD(shipping);
+      els.tax.textContent = fmtUSD(tax);
+      els.grand.textContent = fmtUSD(total);
+    }
+
+    function initSelectionFromDOM() {
+      selected = new Set(
+        [...document.querySelectorAll('input.sel')]
+          .filter(chk => chk.checked)
+          .map(chk => chk.dataset.id)
+      );
+    }
+
+    function getSelectedItems() {
+      if (!selected.size) return [];
+      return cartItems.filter(it => selected.has(String(it.id)));
+    }
+
+    function renderRows(items) {
+      els.tbody.innerHTML = '';
       if (!items.length) {
-        const tr = document.createElement('tr');
-        tr.innerHTML = `<td colspan="6" style="text-align:center;">Your cart is empty.</td>`;
-        tbody.appendChild(tr);
-        updateTotals(0);
+        els.tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;">Your cart is empty.</td></tr>`;
         return;
       }
-
-      let subtotal = 0;
-      items.forEach((it, idx) => {
-        const qty = Math.max(1, Number(it.qty)||1);
-        const line = (Number(it.price_cents)||0) * qty;
-        subtotal += line;
-
+      items.forEach((it, i) => {
+        const line = it.price_cents * it.qty;
         const tr = document.createElement('tr');
         tr.innerHTML = `
-          <td>${idx+1}</td>
-          <td><strong>${it.name || ('Product #'+(it.id||''))}</strong></td>
-          <td class="money">${fmtUSD(Number(it.price_cents)||0)}</td>
+          <td class="idx">
+            <input type="checkbox" class="sel" data-id="${it.id}">
+            ${i + 1}
+          </td>
+          <td><strong>${it.name}</strong></td>
+          <td class="money">${fmtUSD(it.price_cents)}</td>
           <td>
-            <div class="qty-wrap" data-idx="${idx}">
-              <button class="qty-btn" data-action="dec">−</button>
-              <input class="qty-input" type="number" min="1" value="${qty}">
-              <button class="qty-btn" data-action="inc">+</button>
-            </div>
+            <input class="qty-input" type="number" min="1" value="${it.qty}" data-id="${it.id}">
           </td>
           <td class="money">${fmtUSD(line)}</td>
-          <td><button class="btn" data-action="remove" data-idx="${idx}">Remove</button></td>
+          <td><button class="btn danger" data-remove="${it.id}">Remove</button></td>
         `;
-        tbody.appendChild(tr);
+        els.tbody.appendChild(tr);
+      });
+    }
+
+
+    async function loadCart() {
+      try {
+        const r = await fetch('/api/cart');
+        const j = await r.json();
+
+        cartItems = Array.isArray(j.items) ? j.items : [];
+        renderRows(cartItems);
+        initSelectionFromDOM();
+        updateTotalsUI(getSelectedItems());
+        await refreshBadge();
+
+        els.checkoutBtn.disabled = getSelectedItems().length === 0;
+        els.clearBtn.disabled = cartItems.length === 0;
+      } catch {
+        els.tbody.innerHTML = `<tr><td colspan="6">Error loading cart.</td></tr>`;
+        updateTotalsUI([]);
+        els.checkoutBtn.disabled = true;
+        els.clearBtn.disabled = true;
+      }
+    }
+
+    /* Update Qty */
+    async function patchQty(id, qty) {
+      await fetch(`/api/cart/${id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ qty })
+      });
+      await loadCart();
+    }
+
+    /* Remove Item */
+    async function removeItem(id) {
+      await fetch(`/api/cart/${id}`, { method: 'DELETE' });
+      await loadCart();
+    }
+
+    /* Clear Cart */
+    async function clearCart() {
+      if (!cartItems.length) return;
+      if (!confirm('Clear all items from cart?')) return;
+      await fetch('/api/cart', { method: 'DELETE' });
+      await loadCart();
+    }
+
+    /* Checkout */
+    async function checkout() {
+      const chosen = getSelectedItems();
+      if (!chosen.length) return;
+      const r = await fetch('/api/cart/checkout', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          items: chosen.map(it => ({
+            product_id: it.product_id,
+            qty: it.qty,
+            price_cents: it.price_cents
+          }))
+        })
+      });
+      if (r.ok) return window.location.href = 'orders.html';
+      alert('Checkout endpoint not implemented yet.');
+    }
+
+    /* Row Events */
+    els.tbody.addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-remove]');
+      if (btn) removeItem(btn.dataset.remove);
+    });
+
+    els.tbody.addEventListener('change', (e) => {
+      if (e.target.matches('.qty-input')) {
+        const id = e.target.dataset.id;
+        const qty = Math.max(1, Number(e.target.value));
+        patchQty(id, qty);
+      }
+      if (e.target.matches('.sel')) {
+        const id = e.target.dataset.id;
+        e.target.checked ? selected.add(id) : selected.delete(id);
+        updateTotalsUI(getSelectedItems());
+        els.checkoutBtn.disabled = getSelectedItems().length === 0;
+      }
+    });
+
+    /* Buttons */
+    els.clearBtn.addEventListener('click', clearCart);
+    els.checkoutBtn.addEventListener('click', checkout);
+    document.addEventListener('DOMContentLoaded', loadCart);
+  </script>
+
+  <!-- Nav & Auth -->
+  <script>
+    document.addEventListener('DOMContentLoaded', async () => {
+      const navToggle = document.getElementById('navToggle');
+      const nav = document.getElementById('primaryNav');
+
+      navToggle?.addEventListener('click', () => {
+        const open = nav.classList.toggle('open');
+        navToggle.setAttribute('aria-expanded', String(open));
       });
 
-      updateTotals(subtotal);
-    }
+      const area = document.getElementById('authArea');
+      try {
+        const res = await fetch('/api/auth/me', { credentials: 'include' });
+        const { user } = await res.json();
 
-    function updateTotals(subtotalCents) {
-      const shippingCents = 0;
-      const taxCents = 0;
-      subtotalEl.textContent = fmtUSD(subtotalCents);
-      shippingEl.textContent = fmtUSD(shippingCents);
-      taxEl.textContent = fmtUSD(taxCents);
-      grandEl.textContent = fmtUSD(subtotalCents + shippingCents + taxCents);
-      // keep badge in sync
-      setCart(getCart());
-    }
-
-    // Handlers
-    tbody.addEventListener('click', (e) => {
-      const btn = e.target.closest('button');
-      if (!btn) return;
-
-      const items = getCart();
-
-      if (btn.dataset.action === 'remove') {
-        const idx = Number(btn.dataset.idx);
-        items.splice(idx, 1);
-        setCart(items);
-        renderCart();
-        return;
-      }
-
-      const wrap = e.target.closest('.qty-wrap');
-      if (!wrap) return;
-      const idx = Number(wrap.dataset.idx);
-      const input = wrap.querySelector('.qty-input');
-      let q = Math.max(1, Number(input.value)||1);
-
-      if (btn.dataset.action === 'inc') q++;
-      if (btn.dataset.action === 'dec') q = Math.max(1, q - 1);
-
-      items[idx].qty = q;
-      setCart(items);
-      renderCart();
-    });
-
-    tbody.addEventListener('change', (e) => {
-      const input = e.target.closest('.qty-input');
-      if (!input) return;
-      const wrap = e.target.closest('.qty-wrap');
-      const idx = Number(wrap.dataset.idx);
-      const items = getCart();
-      items[idx].qty = Math.max(1, Number(input.value)||1);
-      setCart(items);
-      renderCart();
-    });
-
-    document.getElementById('clearCartBtn').addEventListener('click', () => {
-      if (confirm('Clear all items from cart?')) {
-        setCart([]);
-        renderCart();
+        if (user) {
+          area.innerHTML = `
+            <span class="user-greeting">Hello, ${user.first_name || 'Customer'}</span>
+            <button id="logoutBtn" class="btn-logout">Logout</button>
+          `;
+          document.getElementById('logoutBtn')?.addEventListener('click', async () => {
+            await fetch('/api/auth/logout', { method: 'POST', credentials: 'include' });
+            location.reload();
+          });
+        } else {
+          area.innerHTML = `
+            <a href="login.html" class="btn-login">Login</a>
+            <a href="register.html" class="btn-signup">Sign Up</a>
+          `;
+        }
+      } catch {
+        area.innerHTML = `
+          <a href="login.html" class="btn-login">Login</a>
+          <a href="register.html" class="btn-signup">Sign Up</a>
+        `;
       }
     });
-
-    document.addEventListener('DOMContentLoaded', renderCart);
   </script>
+
 </body>
 </html>

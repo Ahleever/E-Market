@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Admin • Products</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="stylesheet" href="admin.css" />
+
+    <style>
+      /* Layout utilities */
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 10px;
+      }
+      .muted {
+        color: #555;
+        font-size: 13px;
+      }
+      .actions {
+        display: flex;
+        gap: 8px;
+      }
+      .thumb {
+        width: 64px;
+        height: 64px;
+        object-fit: cover;
+        border-radius: 8px;
+        border: 1px solid rgba(0, 0, 0, 0.15);
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+      }
+      th,
+      td {
+        padding: 10px;
+        border: 1px solid rgba(0, 0, 0, 0.15);
+        vertical-align: top;
+      }
+      .toolbar {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        margin-bottom: 10px;
+        flex-wrap: wrap;
+      }
+      .right {
+        margin-left: auto;
+      }
+      .preview {
+        width: 96px;
+        height: 96px;
+        border-radius: 10px;
+        border: 1px solid rgba(0, 0, 0, 0.15);
+        object-fit: cover;
+        display: none;
+      }
+      .wrap {
+        max-width: 1100px;
+        margin: 24px auto;
+        padding: 0 12px;
+      }
+      .brand-link {
+        display: inline-block;
+        margin-bottom: 8px;
+        text-decoration: none;
+      }
+      .btn {
+        cursor: pointer;
+      }
+      .nav_home {
+        background: #e74c3c;
+        color: #fff;
+        padding: 8px 14px;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+        font-weight: 600;
+        letter-spacing: 0.3px;
+        transition: transform 0.25s ease, box-shadow 0.25s ease,
+          background 0.25s ease;
+        text-decoration: none;
+      }
+      .nav_home:hover {
+        background: #ff6655;
+        box-shadow: 0 4px 10px rgba(231, 76, 60, 0.3);
+        transform: translateY(-2px);
+        text-decoration: none;
+      }
+    </style>
+
+    <script>
+      /* ------------------------------- Access control ------------------------------ */
+      (async () => {
+        try {
+          const r = await fetch("/api/auth/me", { credentials: "include" });
+          const j = await r.json();
+          if (!j?.user) return (location.href = "login.html");
+          if (j.user.role !== "admin") return (location.href = "index.html");
+        } catch {
+          location.href = "login.html";
+        }
+      })();
+    </script>
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css"
+    />
+  </head>
+
+  <body class="wrap">
+    <a href="Admin.html" class="nav_home">
+      <i class="bi bi-house-door-fill"></i> Main
+    </a>
+    <h1>Products</h1>
+
+    <!-- Create -->
+    <section class="card" aria-labelledby="create-heading">
+      <h2 id="create-heading">Create New Product</h2>
+      <p class="muted">
+        Required: <strong>Name</strong>, <strong>Price (USD)</strong>. Optional:
+        Description, Category, Image URL or File. Defaults:
+        <code>category="general"</code>, <code>stock_qty=0</code>,
+        <code>is_active=1</code>.
+      </p>
+
+      <div class="grid">
+        <div>
+          <label for="p_name"><strong>Name</strong></label>
+          <input id="p_name" placeholder="Name" required />
+        </div>
+
+        <div>
+          <label for="p_price_usd"><strong>Price (USD)</strong></label>
+          <input
+            id="p_price_usd"
+            type="number"
+            inputmode="decimal"
+            min="0"
+            step="0.01"
+            placeholder="e.g. 19.99"
+            required
+          />
+        </div>
+
+        <div>
+          <label for="p_stock">Stock qty</label>
+          <input
+            id="p_stock"
+            type="number"
+            inputmode="numeric"
+            min="0"
+            step="1"
+            placeholder="0"
+            value="0"
+          />
+        </div>
+
+        <div>
+          <label for="p_category">Category</label>
+          <select id="p_category">
+            <option value="general" selected>General</option>
+            <option value="electronics">Electronics</option>
+            <option value="fashion">Fashion</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="p_image_url">Image URL (optional)</label>
+          <input id="p_image_url" placeholder="https://example.com/image.jpg" />
+        </div>
+
+        <div>
+          <label for="p_image_file">Upload Image (optional)</label>
+          <input id="p_image_file" type="file" accept="image/*" />
+        </div>
+
+        <div>
+          <img id="imgPreview" class="preview" alt="Preview" />
+        </div>
+      </div>
+
+      <div style="margin-top: 10px">
+        <label for="p_desc">Description</label>
+        <textarea
+          id="p_desc"
+          rows="3"
+          placeholder="Short description…"
+        ></textarea>
+      </div>
+
+      <div
+        style="margin-top: 10px; display: flex; gap: 10px; align-items: center"
+      >
+        <label for="p_active">Active</label>
+        <input id="p_active" type="checkbox" checked />
+        <button id="btnCreate" class="btn">Create</button>
+        <span id="msg" class="muted" role="status" aria-live="polite"></span>
+      </div>
+    </section>
+
+    <!-- List / Manage -->
+    <section class="card" aria-labelledby="list-heading">
+      <div class="toolbar">
+        <h2 id="list-heading" style="margin: 0">Existing Products</h2>
+        <input id="search" placeholder="Search by name/desc" />
+        <button id="btnSearch" class="btn">Search</button>
+        <button id="btnReload" class="btn right">Reload</button>
+      </div>
+
+      <table aria-describedby="list-heading">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Image</th>
+            <th>Name</th>
+            <th>Category</th>
+            <th>Price</th>
+            <th>Stock</th>
+            <th>Active</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </section>
+
+    <script>
+      /* --------------------------------- Helpers --------------------------------- */
+      const $ = (s) => document.querySelector(s);
+      const fmtUSD = (cents) => `$${(Number(cents || 0) / 100).toFixed(2)}`;
+      const escapeHtml = (s) =>
+        String(s || "").replace(
+          /[&<>"']/g,
+          (c) =>
+            ({
+              "&": "&amp;",
+              "<": "&lt;",
+              ">": "&gt;",
+              '"': "&quot;",
+              "'": "&#39;",
+            }[c])
+        );
+      const json = async (res) => {
+        const j = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(j.message || res.statusText);
+        return j;
+      };
+
+      /* ----------------------------- Image preview ---------------------------- */
+      $("#p_image_file").addEventListener("change", () => {
+        const file = $("#p_image_file").files?.[0];
+        const prev = $("#imgPreview");
+        if (file) {
+          prev.src = URL.createObjectURL(file);
+          prev.style.display = "block";
+        } else {
+          prev.removeAttribute("src");
+          prev.style.display = "none";
+        }
+      });
+
+      /* --------------------------------- Load --------------------------------- */
+      async function load(search = "") {
+        const r = await fetch(
+          `/api/admin/products?search=${encodeURIComponent(search)}`,
+          { credentials: "include" }
+        );
+        const j = await json(r);
+        const rows = $("#rows");
+        rows.innerHTML = "";
+
+        (j.products || []).forEach((p) => {
+          const tr = document.createElement("tr");
+          tr.innerHTML = `
+          <td>${p.id}</td>
+          <td>${
+            p.image_url
+              ? `<img src="${escapeHtml(p.image_url)}" alt="" class="thumb">`
+              : ""
+          }</td>
+          <td>${escapeHtml(p.name)}</td>
+          <td>${escapeHtml(p.category || "general")}</td>
+          <td>${fmtUSD(p.price_cents)}</td>
+          <td>${p.stock_qty}</td>
+          <td>${p.is_active ? "Yes" : "No"}</td>
+          <td class="actions">
+            <button data-edit="${p.id}">Edit</button>
+            <button data-toggle="${p.id}">${
+            p.is_active ? "Deactivate" : "Activate"
+          }</button>
+            <button data-del="${p.id}">Delete</button>
+          </td>`;
+          rows.appendChild(tr);
+        });
+      }
+
+      // Initial load
+      load();
+
+      /* -------------------------------- Search -------------------------------- */
+      $("#btnSearch").addEventListener("click", () =>
+        load($("#search").value || "")
+      );
+      $("#btnReload").addEventListener("click", () => {
+        $("#search").value = "";
+        load();
+      });
+
+      /* -------------------------------- Create -------------------------------- */
+      $("#btnCreate").addEventListener("click", async () => {
+        const name = $("#p_name").value.trim();
+        const price_usd = $("#p_price_usd").value;
+        const stock_qty = $("#p_stock").value || "0";
+        const category = $("#p_category").value || "general";
+        const image_url = $("#p_image_url").value.trim();
+        const description = $("#p_desc").value.trim();
+        const is_active = $("#p_active").checked ? "1" : "0";
+
+        const msg = $("#msg");
+        msg.textContent = "";
+
+        if (!name || !price_usd || Number(price_usd) < 0) {
+          msg.textContent = "Name and a valid USD price are required.";
+          return;
+        }
+
+        const fd = new FormData();
+        fd.append("name", name);
+        fd.append("price_usd", price_usd);
+        fd.append("stock_qty", stock_qty);
+        fd.append("category", category);
+        fd.append("description", description);
+        fd.append("is_active", is_active);
+
+        const file = $("#p_image_file").files?.[0];
+        if (file) {
+          fd.append("image", file); 
+        } else if (image_url) {
+          fd.append("image_url", image_url);
+        }
+
+        try {
+          const res = await fetch("/api/admin/products", {
+            method: "POST",
+            credentials: "include",
+            body: fd,
+          });
+          await json(res);
+          msg.textContent = "Created.";
+
+          // reset
+          $("#p_name").value = "";
+          $("#p_price_usd").value = "";
+          $("#p_stock").value = "0";
+          $("#p_category").value = "general";
+          $("#p_image_url").value = "";
+          $("#p_desc").value = "";
+          $("#p_active").checked = true;
+          $("#p_image_file").value = "";
+          const prev = $("#imgPreview");
+          prev.removeAttribute("src");
+          prev.style.display = "none";
+
+          await load($("#search").value || "");
+        } catch (e) {
+          msg.textContent = e.message || "Create failed.";
+        }
+      });
+
+      /* ------------------------------- Row actions ----------------------------- */
+      document.getElementById("rows").addEventListener("click", async (e) => {
+        const id =
+          e.target.dataset.edit ||
+          e.target.dataset.del ||
+          e.target.dataset.toggle;
+        if (!id) return;
+
+        // Delete
+        if (e.target.dataset.del) {
+          if (!confirm("Delete this product?")) return;
+          const r = await fetch(`/api/admin/products/${id}`, {
+            method: "DELETE",
+            credentials: "include",
+          });
+          if (!r.ok) alert("Delete failed");
+          await load($("#search").value || "");
+          return;
+        }
+
+        // Toggle active
+        if (e.target.dataset.toggle) {
+          const isActive = e.target.textContent === "Deactivate" ? 0 : 1;
+          const r = await fetch(`/api/admin/products/${id}`, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            credentials: "include",
+            body: JSON.stringify({ is_active: isActive }),
+          });
+          if (!r.ok) alert("Update failed");
+          await load($("#search").value || "");
+          return;
+        }
+
+        if (e.target.dataset.edit) {
+          const usd = prompt("New price (USD). Leave blank to keep current.");
+          const newName = prompt("New name. Leave blank to keep current.");
+          const qty = prompt(
+            "New stock quantity (integer). Leave blank to keep current."
+          );
+
+          const payload = {};
+
+          if (usd !== null && usd !== "") {
+            const n = Number(usd);
+            if (!Number.isFinite(n) || n < 0)
+              return alert("Invalid USD amount.");
+            payload.price_cents = Math.round(n * 100);
+          }
+          if (newName && newName.trim()) payload.name = newName.trim();
+          if (qty !== null && qty !== "") {
+            const q = Number.parseInt(qty, 10);
+            if (!Number.isInteger(q) || q < 0)
+              return alert("Invalid quantity.");
+            payload.stock_qty = q;
+          }
+          if (!Object.keys(payload).length) return;
+
+          const r = await fetch(`/api/admin/products/${id}`, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            credentials: "include",
+            body: JSON.stringify(payload),
+          });
+          if (!r.ok) alert("Update failed");
+          await load($("#search").value || "");
+        }
+      });
+    </script>
+  </body>
+</html>

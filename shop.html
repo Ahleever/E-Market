@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>My Shop • Products</title>
+  <link rel="stylesheet" href="style.css"/>
+  <!-- Bootstrap Icons -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+</head>
+
+<body class="home">
+<header class="site-header">
+  <div class="brand">
+    <a href="index.html" class="brand-link" aria-label="Go to Home">
+      <img src="img/Icon.png" alt="My Shopping Store logo" class="logo" width="180" height="90" loading="lazy"/>
+    </a>
+    <h1>My Shopping Store</h1>
+  </div>
+
+  <button class="nav-toggle" id="navToggle" aria-expanded="false" aria-controls="primaryNav" aria-label="Toggle menu"></button>
+
+  <nav class="primary-nav" id="primaryNav" aria-label="Primary">
+    <ul class="nav-list">
+      <li><a href="index.html" class="nav-link">Home</a></li>
+      <li>
+        <a href="mycart.html" class="nav-link">
+          My Cart <span class="badge" id="cartCount" aria-label="Items in cart">0</span>
+        </a>
+      </li>
+      <li><a href="orders.html" class="nav-link">My Orders</a></li>
+      <li><a href="contact_us_v1.html" class="nav-link">Contact Us</a></li>
+    </ul>
+
+    <div class="auth-buttons" id="authArea">
+      <a href="login.html" class="btn-login">Login</a>
+      <a href="register.html" class="btn-signup">Sign Up</a>
+    </div>
+  </nav>
+</header>
+
+<main>
+  <h2 id="pageHeading" style="margin:12px 0;"></h2>
+
+  <!-- BEGIN: search toolbar -->
+<form class="nav-search" role="search" aria-label="Product search" onsubmit="event.preventDefault(); document.getElementById('applySearch').click();">
+  <div class="nav-search__field">
+    <i class="bi bi-search" aria-hidden="true"></i>
+    <input id="q" type="search" placeholder="Search products…" autocomplete="off" />
+  </div>
+  <button id="applySearch" type="button" class="nav-search__btn nav-search__btn--primary">Search</button>
+  <button id="clearSearch" type="button" class="nav-search__btn nav-search__btn--ghost">Reset</button>
+</form>
+  <!-- END: search toolbar (NEW) -->
+
+  <ul class="products" id="productsList" role="list"></ul>
+
+
+  <!-- BEGIN: local “My Order” table; managed entirely on client until submitted -->
+  <section class="order">
+    <h2>My Order</h2>
+    <table id="orderTable">
+      <thead>
+        <tr>
+          <th>Product</th>
+          <th>Unit Price</th>
+          <th>Quantity</th>
+          <th>Total</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+      <tfoot>
+        <tr>
+          <th colspan="3" class="grand-label">Grand Total</th>
+          <td id="grandTotalCell">$0</td>
+          <td></td>
+        </tr>
+      </tfoot>
+    </table>
+    <div class="order-actions">
+      <button id="submitOrderBtn">Submit Order</button>
+      <button id="cancelOrderBtn" class="secondary">Cancel Order</button>
+    </div>
+  </section>
+  <!-- END: local “My Order” table -->
+</main>
+
+<footer class="footer_all">
+  <p>&copy; 2025 @ My Shop. All rights reserved.</p>
+</footer>
+
+<script>
+
+  const fmt = cents => `$${(Number(cents || 0)/100).toFixed(2)}`;
+  const $ = s => document.querySelector(s);
+
+  const getQS = (name) => new URLSearchParams(location.search).get(name);
+  const setQS = (entries) => {
+    const params = new URLSearchParams(location.search);
+    for (const [k, v] of Object.entries(entries)) {
+      if (v === null || v === undefined || v === '') params.delete(k);
+      else params.set(k, v);
+    }
+    const q = params.toString();
+    history.replaceState({}, '', `${location.pathname}${q ? '?' + q : ''}`);
+  };
+  const debounce = (fn, ms = 300) => { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); }; };
+
+  (() => {
+    const navToggle = $('#navToggle');
+    const nav = $('#primaryNav');
+    navToggle?.addEventListener('click', () => {
+      const open = nav.classList.toggle('open');
+      navToggle.setAttribute('aria-expanded', String(open));
+    });
+  })();
+
+  let sessionUser = null;
+  async function initAuthArea() {
+    try {
+      const r = await fetch('/api/auth/me');
+      const j = await r.json();
+      const authArea = $('#authArea');
+      if (j?.user) {
+        sessionUser = j.user;
+        if (sessionUser.role === 'admin') {
+          window.location.href = 'Admin.html';
+          return;
+        }
+        authArea.innerHTML = `
+          <span class="user-greeting" style="margin-right:8px;">Hello, ${sessionUser.first_name || 'Customer'}</span>
+          <button id="logoutBtn" class="btn-logout">Logout</button>
+        `;
+        $('#logoutBtn')?.addEventListener('click', async () => {
+          await fetch('/api/auth/logout', { method:'POST' });
+          location.reload();
+        });
+      } else {
+        sessionUser = null;
+      }
+    } catch {
+      sessionUser = null;
+    }
+  }
+
+  async function refreshBadge() {
+    try {
+      const r = await fetch('/api/cart/count', { headers: { Accept: 'application/json' } });
+      const j = await r.json();
+      const el = $('#cartCount');
+      if (el) el.textContent = j?.count ?? 0;
+    } catch {}
+  }
+
+  /* Begin: product list loader */
+  async function loadProducts() {
+    const ul = $('#productsList');
+    const heading = $('#pageHeading');
+    ul.innerHTML = '<li style="list-style:none;padding:10px;">Loading products…</li>';
+
+    try {
+      const params = new URLSearchParams(location.search);
+      const category = params.get('category');
+      const q = (params.get('q') || '').trim();
+
+      if (q && category) {
+        heading.textContent = `Results for “${q}” in ${category.replaceAll('_',' ')}`;
+      } else if (q) {
+        heading.textContent = `Results for “${q}”`;
+      } else {
+        heading.textContent = category ? `Category: ${category.replaceAll('_',' ')}` : 'All Products';
+      }
+
+      const apiParams = new URLSearchParams();
+      if (category) apiParams.set('category', category);
+      if (q)        apiParams.set('q', q); // NEW: optional server-side search
+      const url = `/api/products${apiParams.toString() ? `?${apiParams}` : ''}`;
+
+      const res = await fetch(url);
+      let { ok, products, message } = await res.json();
+      if (!ok) throw new Error(message || 'Failed to load');
+
+      if (q) {
+        const term = q.toLowerCase();
+        products = products.filter(p =>
+          `${p.name ?? ''} ${p.description ?? ''}`.toLowerCase().includes(term)
+        );
+      }
+
+      if (!products.length) {
+        ul.innerHTML = '<li style="list-style:none;padding:10px;">No matching items.</li>';
+        return;
+      }
+
+      ul.innerHTML = '';
+      products.forEach(p => {
+        const li = document.createElement('li');
+        li.className = 'product';
+        li.innerHTML = `
+          <div class="product-image">
+            <img src="${p.image_url || 'img/placeholder.png'}" alt="${p.name}" />
+          </div>
+          <p class="name">${p.name}</p>
+          <p class="name">${p.description || ''}</p>
+          <p class="price"><data value="${p.price}">${fmt(p.price_cents)}</data></p>
+          <button type="button" class="add-to-order"
+                  data-id="${p.id}" data-name="${p.name}" data-price_cents="${p.price_cents}">
+            Add to Order
+          </button>
+          <button type="button" class="add-to-cart" data-id="${p.id}">
+            Add to Cart
+          </button>
+        `;
+        ul.appendChild(li);
+      });
+
+      attachProductHandlers();
+    } catch (e) {
+      console.error(e);
+      ul.innerHTML = '<li style="list-style:none;padding:10px;color:red;">Failed to load products.</li>';
+    }
+  }
+  /* END: product list loader */
+
+  /* BEGIN: auth gate wrapper*/
+  const requireCustomerOrRedirect = (cb) => (ev) => {
+    if (!sessionUser) { window.location.href = 'login.html'; return; }
+    if (sessionUser.role !== 'customer') { window.location.href = 'Admin.html'; return; }
+    cb(ev);
+  };
+  /* END: auth gate wrapper */
+
+  /* BEGIN: client-side “My Order” */
+  const pageOrder = [];
+
+  function renderOrder() {
+    const tbody = document.querySelector('#orderTable tbody');
+    const grandCell = $('#grandTotalCell');
+    tbody.innerHTML = '';
+    let totalCents = 0;
+
+    pageOrder.forEach((item, i) => {
+      const line = item.price_cents * item.qty;
+      totalCents += line;
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td>${item.name}</td>
+        <td>${fmt(item.price_cents)}</td>
+        <td><input type="number" min="1" value="${item.qty}" data-idx="${i}" class="qty"></td>
+        <td>${fmt(line)}</td>
+        <td><button data-del="${i}">Remove</button></td>`;
+      tbody.appendChild(tr);
+    });
+
+    grandCell.textContent = fmt(totalCents);
+  }
+
+  function syncQuantitiesFromDOM() {
+    document.querySelectorAll('#orderTable tbody .qty').forEach(input => {
+      const i = Number(input.dataset.idx);
+      const v = Math.max(1, Number(input.value | 0) || 1);
+      if (pageOrder[i]) pageOrder[i].qty = v;
+    });
+  }
+
+ 
+  async function submitOrderToAPI() {
+    if (!pageOrder.length) { alert('Your order is empty.'); return; }
+    syncQuantitiesFromDOM();
+
+    const payload = { items: pageOrder.map(i => ({ product_id: i.id, qty: i.qty })) };
+
+    const btn = $('#submitOrderBtn');
+    const originalText = btn.textContent;
+    btn.disabled = true;
+    btn.textContent = 'Submitting...';
+
+    try {
+      const res = await fetch('/api/orders', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      if (!res.ok) {
+        const errText = await res.text().catch(()=> '');
+        throw new Error(errText || `Order create failed (${res.status})`);
+      }
+      const data = await res.json().catch(()=> ({}));
+      pageOrder.length = 0;
+      renderOrder();
+      await refreshBadge();
+      if (data?.order_number) {
+        window.location.href = 'orders.html';
+      } else {
+        alert('Order submitted successfully.');
+      }
+    } catch (e) {
+      console.error('Order submission error:', e);
+      alert(`Failed to submit order.\n${e.message || e}`);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = originalText;
+    }
+  }
+  /* END: client-side “My Order” state + submit */
+
+  /* BEGIN: click/interaction bindings for product cards and order table */
+  function attachProductHandlers() {
+    document.querySelectorAll('.add-to-order').forEach(btn => {
+      btn.addEventListener('click', requireCustomerOrRedirect(e => {
+        const b = e.currentTarget;
+        const id = Number(b.dataset.id);
+        const name = b.dataset.name;
+        const price_cents = Number(b.dataset.price_cents);
+        const existing = pageOrder.find(it => it.id === id);
+        if (existing) existing.qty += 1;
+        else pageOrder.push({ id, name, price_cents, qty: 1 });
+        renderOrder();
+      }));
+    });
+
+    // add-to-cart (API)
+    document.querySelectorAll('.add-to-cart').forEach(btn => {
+      btn.addEventListener('click', requireCustomerOrRedirect(async e => {
+        const product_id = Number(e.currentTarget.dataset.id);
+        try {
+          const res = await fetch('/api/cart', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ product_id, qty: 1 })
+          });
+          if (!res.ok) throw new Error('Add to cart failed');
+          await refreshBadge();
+        } catch (err) {
+          alert('Failed to add to cart.');
+          console.error(err);
+        }
+      }));
+    });
+
+    // order table interactions (local)
+    const tbody = document.querySelector('#orderTable tbody');
+    tbody.addEventListener('input', requireCustomerOrRedirect(e => {
+      if (e.target.matches('.qty')) {
+        const i = Number(e.target.dataset.idx);
+        pageOrder[i].qty = Math.max(1, Number(e.target.value || 1));
+        renderOrder();
+      }
+    }));
+    tbody.addEventListener('click', requireCustomerOrRedirect(e => {
+      if (e.target.dataset.del) {
+        pageOrder.splice(Number(e.target.dataset.del), 1);
+        renderOrder();
+      }
+    }));
+
+    const qInput = $('#q');
+    const applyBtn = $('#applySearch');
+    const clearBtn = $('#clearSearch');
+    if (qInput) {
+      qInput.value = getQS('q') || '';
+
+      // live debounce search
+      qInput.addEventListener('input', debounce(() => {
+        setQS({ q: qInput.value });
+        loadProducts();
+      }, 300));
+
+      // enter key = search
+      qInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          setQS({ q: qInput.value });
+          loadProducts();
+        }
+      });
+
+      // buttons
+      applyBtn?.addEventListener('click', () => {
+        setQS({ q: qInput.value });
+        loadProducts();
+      });
+      clearBtn?.addEventListener('click', () => {
+        qInput.value = '';
+        setQS({ q: null });
+        loadProducts();
+      });
+
+      document.querySelector('.tb-field i')?.addEventListener('click', () => {
+        setQS({ q: qInput.value });
+        loadProducts();
+      });
+    }
+  }
+  /* END: click/interaction bindings */
+
+  /* BEGIN: boot sequence */
+  (async function boot() {
+    await initAuthArea();
+    await refreshBadge();
+    await loadProducts();
+    $('#submitOrderBtn')?.addEventListener('click', submitOrderToAPI);
+    $('#cancelOrderBtn')?.addEventListener('click', () => {
+      pageOrder.length = 0;
+      renderOrder();
+    });
+  })();
+  /* END: boot sequence */
+</script>
+</body>
+</html>

@@ -1,0 +1,228 @@
+/* =============================
+   Global Admin Panel Styles
+   ============================= */
+
+:root {
+  --bg-start: #f8b0b0;
+  --bg-end: #ffffff;
+  --text: #000000;
+  --card-bg: #ffffff;
+  --border: rgba(0, 0, 0, 0.15);
+  --accent: #e5531e;
+  --hover: #ef7845;
+}
+
+/* Layout & typography */
+body {
+  margin: 0;
+  font-family: system-ui, Arial, sans-serif;
+  color: var(--text);
+  background: linear-gradient(180deg, var(--bg-start) 0%, var(--bg-end) 100%);
+  min-height: 100vh;
+}
+
+h1,
+h2,
+h3 {
+  color: var(--text);
+  margin: 12px 0;
+}
+
+.wrap {
+  width: 1100px;
+  max-width: 96%;
+  margin: 24px auto 40px;
+}
+
+/* Tables */
+table {
+  width: 100%;
+  border-collapse: collapse;
+  color: var(--text);
+  background: var(--card-bg);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, .05);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+th,
+td {
+  border: 1px solid var(--border);
+  padding: 10px 12px;
+  text-align: left;
+  font-size: 14px;
+}
+
+th {
+  background: rgba(255, 255, 255, 0.9);
+  font-weight: 600;
+}
+
+tr:nth-child(even) {
+  background: rgba(255, 255, 255, 0.8);
+}
+
+/* Filters & Forms */
+label {
+  font-weight: 600;
+  color: var(--text);
+}
+
+input,
+select,
+textarea {
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 6px 8px;
+  background: #fff;
+  color: var(--text);
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px rgba(229, 83, 30, 0.2);
+}
+
+/* Buttons */
+button,
+.btn {
+  background: var(--accent);
+  border: none;
+  color: #fff;
+  font-weight: 600;
+  border-radius: 6px;
+  padding: 8px 14px;
+  cursor: pointer;
+  transition: background 0.2s ease, transform 0.1s ease;
+}
+
+button:hover,
+.btn:hover {
+  background: var(--hover);
+}
+
+button:active,
+.btn:active {
+  transform: scale(0.98);
+}
+
+/* Cards / Sections */
+.card {
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 16px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, .08);
+  margin-bottom: 20px;
+}
+
+.card h2 {
+  margin-top: 0;
+  font-size: 18px;
+  color: var(--text);
+}
+
+/* Tables in cards */
+.card table {
+  margin-top: 10px;
+}
+
+/* Footer */
+footer {
+  text-align: center;
+  color: var(--text);
+  font-size: 13px;
+  padding: 20px 0;
+  border-top: 1px solid var(--border);
+  background: rgba(255, 255, 255, 0.8);
+}
+
+/* Scrollbar styling */
+::-webkit-scrollbar {
+  width: 10px;
+}
+
+::-webkit-scrollbar-thumb {
+  background-color: rgba(0, 0, 0, 0.3);
+  border-radius: 5px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background-color: rgba(0, 0, 0, 0.5);
+}
+/* ===== Admin Quick Actions grid & cards ===== */
+.admin-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 16px;
+  margin-top: 12px;
+}
+
+.admin-card {
+  display: block;
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 18px 18px 20px;
+  text-decoration: none;
+  color: var(--text);
+  box-shadow: 0 2px 8px rgba(0,0,0,.06);
+  transition: transform .2s ease, box-shadow .25s ease, border-color .2s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+/* Subtle accent */
+.admin-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(180px 80px at 100% -20%, rgba(229,83,30,.12), transparent 60%);
+  pointer-events: none;
+}
+
+.admin-card h3 {
+  margin: 8px 0 6px;
+  font-size: 18px;
+  line-height: 1.25;
+}
+
+.admin-card .muted {
+  color: #555;
+  font-size: 14px;
+}
+
+.admin-card .icon {
+  display: inline-grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: linear-gradient(180deg, var(--accent), var(--hover));
+  color: #fff;
+  font-size: 18px;
+  box-shadow: 0 2px 6px rgba(229,83,30,.35);
+}
+
+/* Hover / focus effects */
+.admin-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 10px 22px rgba(0,0,0,.12);
+  border-color: rgba(229,83,30,.35);
+}
+
+.admin-card:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(229,83,30,.25), 0 10px 22px rgba(0,0,0,.12);
+  transform: translateY(-2px);
+}
+
+/* Respect reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .admin-card { transition: none; }
+  .admin-card:hover { transform: none; }
+}

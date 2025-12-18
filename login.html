@@ -23,12 +23,8 @@
       </div>
       <nav class="primary-nav" id="primaryNav" aria-label="Primary">
         <ul class="nav-list">
-          <li>
-            <a href="mycart.html" class="nav-link">
-              My Cart <span class="badge" id="cartCount" aria-label="Items in cart">0</span>
-            </a>
-          </li>
-          <li><a href="orders.html" class="nav-link">My Orders</a></li>
+                 <li><a href="index.html" class="nav-link">Home</a></li>
+
           <li><a href="contact_us_v1.html" class="nav-link">Contact Us</a></li>
         </ul>
         <div class="auth-buttons">
@@ -67,11 +63,10 @@
     </main>
 
     <footer>
-      <p>&copy; 2025 @ My Shop. All rights reserved.</p>
+        <p>&copy; 2025 @ My Shop. All rights reserved.</p>
     </footer>
 
     <script>
-      // Optional: keep cart badge in sync if you use localStorage cart
       try {
         const cart = JSON.parse(localStorage.getItem('cart') || '[]');
         const cartCount = document.getElementById('cartCount');
@@ -80,7 +75,6 @@
 
       const msg = document.getElementById('loginMsg');
 
-      // If already logged in, redirect by role immediately
       async function redirectIfLoggedIn() {
         try {
           const r = await fetch('/api/auth/me', { method: 'GET' });
@@ -103,7 +97,7 @@
         const email = (data.email || '').trim().toLowerCase();
         const password = data.password || '';
 
-        if (!email || !password) {
+         if (!email || !password) {
           msg.textContent = 'Please enter email and password.';
           return;
         }
@@ -135,8 +129,6 @@
             return;
           }
 
-          // Session is set server-side on success (backend returns only {ok,message})
-          // Fetch /me to know the role and redirect accordingly.
           const me = await fetch('/api/auth/me');
           const j = await me.json();
 

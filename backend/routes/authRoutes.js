@@ -1,3 +1,4 @@
+// backend/routes/authRoutes.js
 import { Router } from "express";
 import { body } from "express-validator";
 import bcrypt from "bcryptjs";
@@ -6,7 +7,7 @@ import { handleValidation } from "../middleware/validate.js";
 
 const router = Router();
 
-// Normalize fields BEFORE validation (map snake_case -> camelCase, trim/lower email)
+// <----- normalize input fields ----->
 const normalize = (req, _res, next) => {
   if (!req.body.confirmPassword && req.body["confirm-password"]) {
     req.body.confirmPassword = req.body["confirm-password"];
@@ -20,9 +21,7 @@ const normalize = (req, _res, next) => {
   next();
 };
 
-/**
- * POST /api/auth/register
- */
+// <----- register user ----->
 router.post(
   "/register",
   normalize,
@@ -39,8 +38,10 @@ router.post(
   async (req, res) => {
     const { first_name, last_name, email, password } = req.body;
 
-    // check if email exists
-    const [rows] = await pool.query("SELECT id FROM users WHERE email = ? LIMIT 1", [email]);
+    const [rows] = await pool.query(
+      "SELECT id FROM users WHERE email = ? LIMIT 1",
+      [email]
+    );
     if (rows.length) {
       return res.status(409).json({ ok: false, message: "Email already registered" });
     }
@@ -54,7 +55,6 @@ router.post(
         [email, password_hash, first_name, last_name]
       );
 
-      // start a session
       req.session.user = {
         id: result.insertId,
         email,
@@ -69,7 +69,6 @@ router.post(
         user: { id: result.insertId, email, role: "customer" },
       });
     } catch (e) {
-      // Handle race condition duplicate
       if (e && e.code === "ER_DUP_ENTRY") {
         return res.status(409).json({ ok: false, message: "Email already registered" });
       }
@@ -79,9 +78,7 @@ router.post(
   }
 );
 
-/**
- * POST /api/auth/login
- */
+// <----- login user ----->
 router.post(
   "/login",
   normalize,
@@ -112,7 +109,6 @@ router.post(
       return res.status(401).json({ ok: false, message: "Invalid email or password" });
     }
 
-    // success → persist minimal user in session
     req.session.user = {
       id: user.id,
       email: user.email,
@@ -121,7 +117,6 @@ router.post(
       role: user.role,
     };
 
-    // Return role so frontend can redirect immediately
     res.json({
       ok: true,
       message: "Logged in",
@@ -130,25 +125,23 @@ router.post(
   }
 );
 
-/**
- * GET /api/auth/me
- */
+// <----- current session user ----->
 router.get("/me", (req, res) => {
   res.json({ ok: true, user: req.session.user || null });
 });
 
-/**
- * POST /api/auth/logout
- */
+// <----- logout user ----->
 router.post("/logout", (req, res) => {
   req.session.destroy(() => {
     res.json({ ok: true, message: "Logged out" });
   });
 });
 
-// Optional: export a simple guard for protected routes
+// <----- auth guard middleware ----->
 export function requireAuth(req, res, next) {
-  if (!req.session?.user) return res.status(401).json({ ok: false, message: "Unauthorized" });
+  if (!req.session?.user) {
+    return res.status(401).json({ ok: false, message: "Unauthorized" });
+  }
   next();
 }
 

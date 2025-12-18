@@ -6,30 +6,18 @@
   <title>Sign Up - My Shop</title>
   <link rel="stylesheet" href="style.css" />
 </head>
+
 <body>
   <header class="site-header">
     <div class="brand">
-      <a href="index.html" class="brand-link" aria-label="Go to Home">
-        <img
-          src="img/Icon.png"
-          alt="My Shopping Store logo"
-          class="logo"
-          width="180"
-          height="90"
-          loading="lazy"
-        />
+      <a href="index.html" class="brand-link">
+        <img src="img/Icon.png" alt="" class="logo" width="180" height="90" loading="lazy" />
       </a>
       <h1>My Shopping Store</h1>
     </div>
 
-    <nav class="primary-nav" id="primaryNav" aria-label="Primary">
+    <nav class="primary-nav" id="primaryNav">
       <ul class="nav-list">
-        <li>
-          <a href="mycart.html" class="nav-link">
-            My Cart <span class="badge" id="cartCount" aria-label="Items in cart">0</span>
-          </a>
-        </li>
-        <li><a href="orders.html" class="nav-link">My Orders</a></li>
         <li><a href="contact_us_v1.html" class="nav-link">Contact Us</a></li>
       </ul>
       <div class="auth-buttons">
@@ -39,35 +27,37 @@
   </header>
 
   <main>
-    <section class="signup-container" aria-labelledby="signup-heading">
-      <h2 id="signup-heading">Create Account</h2>
+    <section class="signup-container">
+      <h2>Create Account</h2>
       <p class="muted">Sign up to get started with My Shop</p>
 
       <form class="signup-form" id="signupForm" novalidate>
         <div class="form-row">
           <label for="first_name">First name</label>
-          <input id="first_name" name="first_name" type="text" placeholder="John" autocomplete="given-name" required />
+          <input id="first_name" name="first_name" type="text" placeholder="John" required />
         </div>
 
         <div class="form-row">
           <label for="last_name">Last name</label>
-          <input id="last_name" name="last_name" type="text" placeholder="Doe" autocomplete="family-name" required />
+          <input id="last_name" name="last_name" type="text" placeholder="Doe" required />
         </div>
 
         <div class="form-row">
           <label for="email">Email</label>
-          <input id="email" name="email" type="email" placeholder="you@example.com" autocomplete="email" required />
+          <input id="email" name="email" type="email" placeholder="you@example.com" required />
         </div>
 
         <div class="form-row">
           <label for="password">Password</label>
-          <input id="password" name="password" type="password" placeholder="Your password" autocomplete="new-password" minlength="8" required />
+          <input id="password" name="password" type="password" placeholder="Your password" minlength="8" required />
+          <small class="muted">
+            Must be at least 8 characters, with 1 uppercase, 1 lowercase, 1 number, and 1 special character.
+          </small>
         </div>
 
         <div class="form-row">
           <label for="confirmPassword">Confirm password</label>
-          <!-- IMPORTANT: name changed to confirmPassword to match backend -->
-          <input id="confirmPassword" name="confirmPassword" type="password" placeholder="Repeat your password" autocomplete="new-password" required />
+          <input id="confirmPassword" name="confirmPassword" type="password" placeholder="Repeat your password" required />
         </div>
 
         <button type="submit" class="btn-signup">Sign up</button>
@@ -78,7 +68,7 @@
     </section>
   </main>
 
-  <footer>
+  <footer class="footer_all">
     <p>&copy; 2025 @ My Shop. All rights reserved.</p>
   </footer>
 
@@ -89,6 +79,7 @@
       if (cartCountEl) cartCountEl.textContent = cart.length;
     } catch {}
 
+    /* Form Submit */
     const form = document.getElementById('signupForm');
     const msg = document.getElementById('formMsg');
 
@@ -103,33 +94,66 @@
       const password   = data.password || '';
       const confirm    = data.confirmPassword || '';
 
+      /* Required Fields */
       if (!first_name || !last_name || !email || !password || !confirm) {
         msg.textContent = 'Please fill all fields.';
         return;
       }
+
+      /* Password Length */
       if (password.length < 8) {
         msg.textContent = 'Password must be at least 8 characters.';
         return;
       }
+
+      /* Password Rules */
+      const rules = {
+        upper: /[A-Z]/,
+        lower: /[a-z]/,
+        digit: /[0-9]/,
+        special: /[!@#$%^&*(),.?":{}|<>]/,
+      };
+
+      if (
+        !rules.upper.test(password) ||
+        !rules.lower.test(password) ||
+        !rules.digit.test(password) ||
+        !rules.special.test(password)
+      ) {
+        msg.textContent =
+          'Password must contain at least 1 uppercase, 1 lowercase, 1 number, 1 special character.';
+        return;
+      }
+
+      /* Confirm Password */
       if (password !== confirm) {
         msg.textContent = 'Passwords do not match.';
         return;
       }
 
+      /* Register Request */
       try {
         const res = await fetch('/api/auth/register', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ first_name, last_name, email, password, confirmPassword: confirm })
+          body: JSON.stringify({
+            first_name,
+            last_name,
+            email,
+            password,
+            confirmPassword: confirm,
+          }),
         });
 
         const json = await res.json().catch(() => ({}));
 
         if (res.ok) {
-          msg.textContent = ' Account created! Redirecting to login...';
-          setTimeout(() => { window.location.href = 'login.html'; }, 700);
+          msg.textContent = 'Account created! Redirecting to login...';
+          setTimeout(() => {
+            window.location.href = 'login.html';
+          }, 700);
         } else {
-          msg.textContent = json.message ? ` ${json.message}` : ' Registration failed.';
+          msg.textContent = json.message || 'Registration failed. Please try again.';
         }
       } catch (err) {
         msg.textContent = 'Network error. Please try again.';
