@@ -4,7 +4,7 @@
   --brand-dark: #ebf1fc;
   --accent: #F9B233;
   --text: #f8fafc;
-  --muted: #000000;
+  --muted: #f4eeee;
   --bg-start: #e3edf7;
   --bg-end: #b9bfce;
   --light: #9fa2a5;
@@ -21,11 +21,13 @@ body {
   background: linear-gradient(180deg, var(--bg-start) 50%, var(--bg-end) 90%);
 }
 
+/* Home or index.html page only */
 body.home {
   background: #e1e4e8; 
   color: #000;
 }
 
+/* ---------- HEADER & NAV ---------- */
 .site-header {
   display: flex;
   align-items: center;
@@ -124,6 +126,7 @@ body.home {
   border: none;
 }
 
+/* ---------- MOBILE NAV ---------- */
 .nav-toggle {
   display: none;
   border: 1px solid rgba(255, 255, 255, .2);
@@ -166,6 +169,7 @@ body.home {
   }
 }
 
+/* ---------- LOGIN ---------- */
 .login-container {
   max-width: 420px;
   margin: 48px auto;
@@ -246,6 +250,7 @@ body.home {
   text-decoration: underline;
 }
 
+/* ---------- SIGNUP ---------- */
 .signup-container {
   max-width: 420px;
   margin: 48px auto;
@@ -275,6 +280,7 @@ body.home {
   text-align: left;
 }
 
+/* normalize invalid test selectors to real inputs */
 .signup-form input[type="text"],
 .signup-form input[type="email"],
 .signup-form input[type="password"] {
@@ -327,6 +333,7 @@ body.home {
   text-decoration: underline;
 }
 
+/* ---------- PRODUCTS GRID ---------- */
 .products {
   display: grid;
   gap: 12px;
@@ -389,6 +396,7 @@ body.home {
   color: #000;
 }
 
+/* ---------- ORDER TABLE ---------- */
 .order {
   padding: 16px;
 }
@@ -433,6 +441,7 @@ body.home {
 #submitOrderBtn:hover {
   box-shadow: 0 8px 16px rgba(0, 0, 0, .35);
   transform: translateY(-1px);
+  /* slight lift (optional) */
 }
 
 #cancelOrderBtn {
@@ -443,4 +452,5 @@ body.home {
 #cancelOrderBtn:hover {
   box-shadow: 0 8px 16px rgba(0, 0, 0, .35);
   transform: translateY(-1px);
+  /* slight lift (optional) */
 }

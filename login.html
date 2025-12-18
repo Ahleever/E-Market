@@ -1,73 +1,151 @@
 <!DOCTYPE html>
 <html lang="en">
-
-<head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>Login - My Shop</title>
-
-  <link rel="stylesheet" href="style.css" />
-
-  <script></script>
-</head>
-
-<body>
-  <header class="site-header">
-    <div class="brand">
-      <a href="index.html" class="brand-link" aria-label="Go to Home">
-        <img src="img/Icon.png" alt="My Shopping Store logo" class="logo" width="180" height="90" loading="lazy" borderradius="20px"
-          alt="My Shopping Store logo" class="logo" width="180" height="90" loading="lazy" />
-      </a>
-      <h1>My Shopping Store</h1>
-    </div>
-    <nav class="primary-nav" id="primaryNav" aria-label="Primary">
-      <ul class="nav-list">
-        <li>
-          <a href="my_cartv1.html" class="nav-link">
-            My Cart
-            <span class="badge" id="cartCount" aria-label="Items in cart">0</span>
-          </a>
-        </li>
-        <li><a href="orders.html" class="nav-link">My Orders</a></li>
-        <li><a href="contact_us_v1.html" class="nav-link">Contact Us</a></li>
-        <li><a href="blogs.html" class="nav-link">Blogs</a></li>
-      </ul>
-
-      <div class="auth-buttons">
-        <a href="register.html" class="btn-signup">Sign Up</a>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Login - My Shop</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="brand">
+        <a href="index.html" class="brand-link" aria-label="Go to Home">
+          <img
+            src="img/Icon.png"
+            alt="My Shopping Store logo"
+            class="logo"
+            width="180"
+            height="90"
+            loading="lazy"
+          />
+        </a>
+        <h1>My Shopping Store</h1>
       </div>
-    </nav>
-  </header>
-
-  <main>
-    <section class="login-container" aria-labelledby="login-heading">
-      <h2 id="login-heading">Welcome Back</h2>
-      <p class="muted"><b>Login to your account</b></p>
-
-      <form class="login-form" action="#" method="post" novalidate>
-        <div class="form-row">
-          <label for="email">Email Address</label>
-          <input id="email" name="email" type="email" placeholder="you@example.com" required />
+      <nav class="primary-nav" id="primaryNav" aria-label="Primary">
+        <ul class="nav-list">
+          <li>
+            <a href="mycart.html" class="nav-link">
+              My Cart <span class="badge" id="cartCount" aria-label="Items in cart">0</span>
+            </a>
+          </li>
+          <li><a href="orders.html" class="nav-link">My Orders</a></li>
+          <li><a href="contact_us_v1.html" class="nav-link">Contact Us</a></li>
+        </ul>
+        <div class="auth-buttons">
+          <a href="register.html" class="btn-signup">Sign Up</a>
         </div>
+      </nav>
+    </header>
 
-        <div class="form-row">
-          <label for="password">Password</label>
-          <input id="password" name="password" type="password" placeholder="Your password" required />
-        </div>
+    <main>
+      <section class="login-container" aria-labelledby="login-heading">
+        <h2 id="login-heading">Welcome Back</h2>
+        <p class="muted"><b>Login to your account</b></p>
 
-        <button type="submit" class="btn-login">Login</button>
+        <form class="login-form" id="loginForm" novalidate>
+          <div class="form-row">
+            <label for="email">Email Address</label>
+            <input id="email" name="email" type="email"
+                   placeholder="you@example.com" autocomplete="username" required />
+          </div>
 
-        <p class="muted">
-          Don’t have an account? <a href="register.html">Sign up</a>
-        </p>
-      </form>
-    </section>
-  </main>
+          <div class="form-row">
+            <label for="password">Password</label>
+            <input id="password" name="password" type="password"
+                   placeholder="Your password" autocomplete="current-password" required />
+          </div>
 
-  <footer>
-    <p>&copy; 2025 @ My Shop. All rights reserved.</p>
-  </footer>
-  <script></script>
-</body>
+          <button type="submit" class="btn-login">Login</button>
 
+          <p class="muted">
+            Don’t have an account? <a href="register.html">Sign up</a>
+          </p>
+
+          <p class="muted" id="loginMsg" role="status" aria-live="polite" style="margin-top:8px;"></p>
+        </form>
+      </section>
+    </main>
+
+    <footer>
+      <p>&copy; 2025 @ My Shop. All rights reserved.</p>
+    </footer>
+
+    <script>
+      // Optional: keep cart badge in sync if you use localStorage cart
+      try {
+        const cart = JSON.parse(localStorage.getItem('cart') || '[]');
+        const cartCount = document.getElementById('cartCount');
+        if (cartCount) cartCount.textContent = cart.length;
+      } catch {}
+
+      const msg = document.getElementById('loginMsg');
+
+      // If already logged in, redirect by role immediately
+      async function redirectIfLoggedIn() {
+        try {
+          const r = await fetch('/api/auth/me', { method: 'GET' });
+          const j = await r.json();
+          if (j?.user) {
+            const role = j.user.role;
+            if (role === 'admin') window.location.href = 'Admin.html';
+            else window.location.href = 'index.html';
+          }
+        } catch {}
+      }
+      redirectIfLoggedIn();
+
+      // Handle login submit
+      document.getElementById('loginForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        msg.textContent = '';
+
+        const data = Object.fromEntries(new FormData(e.target));
+        const email = (data.email || '').trim().toLowerCase();
+        const password = data.password || '';
+
+        if (!email || !password) {
+          msg.textContent = 'Please enter email and password.';
+          return;
+        }
+
+        try {
+          const res = await fetch('/api/auth/login', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email, password })
+          });
+
+          // Handle common errors clearly
+          if (res.status === 401) {
+            msg.textContent = 'Invalid email or password.';
+            return;
+          }
+          if (res.status === 403) {
+            msg.textContent = 'Your account is not active.';
+            return;
+          }
+          if (res.status === 422) {
+            const j = await res.json().catch(()=>({}));
+            const first = j?.errors?.[0]?.msg || 'Validation error.';
+            msg.textContent = first;
+            return;
+          }
+          if (!res.ok) {
+            msg.textContent = 'Login failed. Please try again.';
+            return;
+          }
+
+          // Session is set server-side on success (backend returns only {ok,message})
+          // Fetch /me to know the role and redirect accordingly.
+          const me = await fetch('/api/auth/me');
+          const j = await me.json();
+
+          if (j?.user?.role === 'admin') window.location.href = 'Admin.html';
+          else window.location.href = 'index.html';
+        } catch (err) {
+          msg.textContent = 'Network error. Please try again.';
+        }
+      });
+    </script>
+  </body>
 </html>

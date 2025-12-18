@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1.0" />
+  <title>My Cart</title>
+  <link rel="stylesheet" href="style.css" />
+
+  <!-- Auth gate: redirect guests -->
+  <script>
+    (async () => {
+      try {
+        const r = await fetch('/api/auth/me');
+        const { user } = await r.json();
+        if (!user) window.location.href = 'login.html';
+      } catch { window.location.href = 'login.html'; }
+    })();
+  </script>
+
+  <!-- Shared cart helpers + badge sync -->
+  <script>
+    function getCart() {
+      try { return JSON.parse(localStorage.getItem('cart')) || []; }  // <-- use 'cart'
+      catch { return []; }
+    }
+    function setCart(c) {
+      localStorage.setItem('cart', JSON.stringify(c));                // <-- use 'cart'
+      const cc = document.getElementById('cartCount');
+      if (cc) cc.textContent = c.length;
+    }
+    function initCartBadge() {
+      const cc = document.getElementById('cartCount');
+      if (cc) cc.textContent = getCart().length;
+    }
+    window.addEventListener('storage', (e) => {
+      if (e.key === 'cart') {
+        const next = (() => { try { return JSON.parse(e.newValue) || []; } catch { return []; }})();
+        const cc = document.getElementById('cartCount');
+        if (cc) cc.textContent = next.length;
+      }
+    });
+    document.addEventListener('DOMContentLoaded', initCartBadge);
+  </script>
+
+  <style>
+    body { background: linear-gradient(180deg, #b91c1c 0%, #ffffff 100%); min-height: 100vh; }
+    .container { width:1100px; max-width:96%; margin:28px auto; }
+    .cart-card { margin-top:28px; background:#fff; border:1px solid rgba(0,0,0,.08); border-radius:12px; overflow:hidden; }
+    .cart-card header { padding:12px 14px; font-weight:700; border-bottom:1px solid rgba(0,0,0,.06); display:flex; align-items:center; justify-content:space-between; }
+    .cart-actions { padding:10px 14px; display:flex; gap:10px; flex-wrap:wrap; }
+    table { width:100%; border-collapse:collapse; background:#fff; }
+    th, td { padding:10px; text-align:left; border-bottom:1px solid rgba(0,0,0,.06); color:#000; }
+    .qty-wrap { display:inline-flex; align-items:center; gap:6px; }
+    .qty-btn { width:28px; height:28px; border-radius:6px; border:1px solid rgba(0,0,0,.15); background:#fff; cursor:pointer; color:#000; }
+    .qty-input { width:56px; text-align:center; padding:6px 8px; border-radius:6px; border:1px solid rgba(0,0,0,.15); background:#fff; color:#000; }
+    .money { font-variant-numeric: tabular-nums; font-weight:700; color:#000; }
+    .totals { padding:14px; display:grid; gap:6px; max-width:360px; margin-left:auto; }
+    .totals .row { display:flex; align-items:center; justify-content:space-between; background:#f9fafb; border:1px solid rgba(0,0,0,.06); border-radius:10px; padding:10px 12px; }
+    .muted { color:#555; font-size:14px; }
+  </style>
+</head>
+<body class="cart-page">
+  <header class="site-header">
+    <div class="brand">
+      <a href="index.html" class="brand-link" aria-label="Go to Home">
+        <img src="img/Icon.png" alt="My Shopping Store" width="120" height="60" />
+      </a>
+      <h1>My Shopping Store</h1>
+    </div>
+
+    <nav class="primary-nav" aria-label="Primary">
+      <ul class="nav-list">
+        <li>
+          <!-- FIX: link to mycart.html and live badge -->
+          <a href="mycart.html" class="nav-link">My Cart
+            <span id="cartCount" class="badge">0</span>
+          </a>
+        </li>
+        <li><a href="orders.html" class="nav-link">My Orders</a></li>
+        <li><a href="contact_us_v1.html" class="nav-link">Contact Us</a></li>
+      </ul>
+      <div class="auth-buttons"></div>
+    </nav>
+  </header>
+
+  <main class="container">
+    <section class="cart-card" id="miniCart">
+      <header>
+        <span>Your Cart</span>
+        <small class="muted">Prices in <b>USD</b> (stored as cents)</small>
+      </header>
+
+      <div class="cart-body">
+        <table id="cartTable" aria-label="Shopping cart items">
+          <thead>
+            <tr>
+              <th style="width:60px;">#</th>
+              <th>Product</th>
+              <th style="width:140px;">Unit Price (USD)</th>
+              <th style="width:180px;">Quantity</th>
+              <th style="width:160px;">Line Total (USD)</th>
+              <th style="width:120px;">Action</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+
+      <div class="cart-actions">
+        <button id="clearCartBtn" class="btn" style="background:#334155;">🧹 Clear Cart</button>
+      </div>
+
+      <div class="totals" aria-label="Totals">
+        <div class="row"><div>Subtotal</div><div id="subtotal" class="money">$0.00</div></div>
+        <div class="row"><div>Shipping</div><div id="shipping" class="money">$0.00</div></div>
+        <div class="row"><div>Tax</div><div id="tax" class="money">$0.00</div></div>
+        <div class="row"><div>Total</div><div id="grandTotal" class="money">$0.00</div></div>
+        <div class="muted">LocalStorage-only demo.</div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // === Cart page logic (uses the shared 'cart' key) ===
+    const tbody = document.querySelector('#cartTable tbody');
+    const subtotalEl = document.getElementById('subtotal');
+    const shippingEl = document.getElementById('shipping');
+    const taxEl = document.getElementById('tax');
+    const grandEl = document.getElementById('grandTotal');
+
+    const fmtUSD = cents => (cents/100).toLocaleString('en-US', { style:'currency', currency:'USD' });
+
+    function renderCart() {
+      const items = getCart();
+      tbody.innerHTML = '';
+
+      if (!items.length) {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `<td colspan="6" style="text-align:center;">Your cart is empty.</td>`;
+        tbody.appendChild(tr);
+        updateTotals(0);
+        return;
+      }
+
+      let subtotal = 0;
+      items.forEach((it, idx) => {
+        const qty = Math.max(1, Number(it.qty)||1);
+        const line = (Number(it.price_cents)||0) * qty;
+        subtotal += line;
+
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>${idx+1}</td>
+          <td><strong>${it.name || ('Product #'+(it.id||''))}</strong></td>
+          <td class="money">${fmtUSD(Number(it.price_cents)||0)}</td>
+          <td>
+            <div class="qty-wrap" data-idx="${idx}">
+              <button class="qty-btn" data-action="dec">−</button>
+              <input class="qty-input" type="number" min="1" value="${qty}">
+              <button class="qty-btn" data-action="inc">+</button>
+            </div>
+          </td>
+          <td class="money">${fmtUSD(line)}</td>
+          <td><button class="btn" data-action="remove" data-idx="${idx}">Remove</button></td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      updateTotals(subtotal);
+    }
+
+    function updateTotals(subtotalCents) {
+      const shippingCents = 0;
+      const taxCents = 0;
+      subtotalEl.textContent = fmtUSD(subtotalCents);
+      shippingEl.textContent = fmtUSD(shippingCents);
+      taxEl.textContent = fmtUSD(taxCents);
+      grandEl.textContent = fmtUSD(subtotalCents + shippingCents + taxCents);
+      // keep badge in sync
+      setCart(getCart());
+    }
+
+    // Handlers
+    tbody.addEventListener('click', (e) => {
+      const btn = e.target.closest('button');
+      if (!btn) return;
+
+      const items = getCart();
+
+      if (btn.dataset.action === 'remove') {
+        const idx = Number(btn.dataset.idx);
+        items.splice(idx, 1);
+        setCart(items);
+        renderCart();
+        return;
+      }
+
+      const wrap = e.target.closest('.qty-wrap');
+      if (!wrap) return;
+      const idx = Number(wrap.dataset.idx);
+      const input = wrap.querySelector('.qty-input');
+      let q = Math.max(1, Number(input.value)||1);
+
+      if (btn.dataset.action === 'inc') q++;
+      if (btn.dataset.action === 'dec') q = Math.max(1, q - 1);
+
+      items[idx].qty = q;
+      setCart(items);
+      renderCart();
+    });
+
+    tbody.addEventListener('change', (e) => {
+      const input = e.target.closest('.qty-input');
+      if (!input) return;
+      const wrap = e.target.closest('.qty-wrap');
+      const idx = Number(wrap.dataset.idx);
+      const items = getCart();
+      items[idx].qty = Math.max(1, Number(input.value)||1);
+      setCart(items);
+      renderCart();
+    });
+
+    document.getElementById('clearCartBtn').addEventListener('click', () => {
+      if (confirm('Clear all items from cart?')) {
+        setCart([]);
+        renderCart();
+      }
+    });
+
+    document.addEventListener('DOMContentLoaded', renderCart);
+  </script>
+</body>
+</html>

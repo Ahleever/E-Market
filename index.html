@@ -1,114 +1,229 @@
 <!DOCTYPE html>
 <html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>My Shop</title>
+    <link rel="stylesheet" href="style.css" />
 
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>My Shop</title>
-  <link rel="stylesheet" href="style.css" />
-</head>
+    <!-- 🧠 Shared cart + badge logic -->
+    <script>
+      // Shared cart helpers
+      function getCart() {
+        try { return JSON.parse(localStorage.getItem('cart')) || []; }
+        catch { return []; }
+      }
+      function setCart(c) {
+        localStorage.setItem('cart', JSON.stringify(c));
+        const cc = document.getElementById('cartCount');
+        if (cc) cc.textContent = c.length;
+      }
+      function initCartBadge() {
+        const cc = document.getElementById('cartCount');
+        if (cc) cc.textContent = getCart().length;
+      }
 
-<body class="home">
-  <header class="site-header">
-    <div class="brand">
-      <a href="index.html" class="brand-link" aria-label="Go to Home">
-        <img src="img/Icon.png" alt="My Shopping Store logo" class="logo" width="180" height="90" loading="lazy" borderradius="20px"
-          alt="My Shopping Store logo" class="logo" width="180" height="90" loading="lazy" />
-      </a>
-      <h1>My Shopping Store</h1>
-    </div>
+      // Keep cart badge synced across all tabs
+      window.addEventListener('storage', (e) => {
+        if (e.key === 'cart') {
+          const next = (() => { try { return JSON.parse(e.newValue) || []; } catch { return []; }})();
+          const cc = document.getElementById('cartCount');
+          if (cc) cc.textContent = next.length;
+        }
+      });
 
-    <button class="nav-toggle" id="navToggle" aria-expanded="false" aria-controls="primaryNav" aria-label="Toggle menu">
+      document.addEventListener('DOMContentLoaded', initCartBadge);
+    </script>
+  </head>
 
-    </button>
+  <body class="home">
+    <header class="site-header">
+      <div class="brand">
+        <a href="index.html" class="brand-link" aria-label="Go to Home">
+          <img
+            src="img/Icon.png"
+            alt="My Shopping Store logo"
+            class="logo"
+            width="180"
+            height="90"
+            loading="lazy"
+          />
+        </a>
+        <h1>My Shopping Store</h1>
+      </div>
 
-    <nav class="primary-nav" id="primaryNav" aria-label="Primary">
-      <ul class="nav-list">
-        <li>
-          <a href="my_cartv1.html" class="nav-link">
-            My Cart
-            <span class="badge" id="cartCount" aria-label="Items in cart">0</span>
-          </a>
-        </li>
-        <li><a href="orders.html" class="nav-link">My Orders</a></li>
-        <li><a href="contact_us_v1.html" class="nav-link">Contact Us</a></li>
-        <li><a href="blogs.html" class="nav-link">Blogs</a></li>
+      <!-- Mobile toggle -->
+      <button
+        class="nav-toggle"
+        id="navToggle"
+        aria-expanded="false"
+        aria-controls="primaryNav"
+        aria-label="Toggle menu">
+      </button>
+
+      <nav class="primary-nav" id="primaryNav" aria-label="Primary">
+        <ul class="nav-list">
+          <li>
+            <a href="mycart.html" class="nav-link">
+              My Cart
+              <span class="badge" id="cartCount">0</span>
+            </a>
+          </li>
+          <li><a href="orders.html" class="nav-link">My Orders</a></li>
+          <li><a href="contact_us_v1.html" class="nav-link">Contact Us</a></li>
+        </ul>
+
+        <!-- Auth area will be swapped by JS based on session -->
+        <div class="auth-buttons" id="authArea">
+          <a href="login.html" class="btn-login">Login</a>
+          <a href="register.html" class="btn-signup">Sign Up</a>
+        </div>
+      </nav>
+    </header>
+
+    <main>
+      <ul class="products" id="productsList" role="list">
+        <!-- products will be rendered here -->
       </ul>
 
-      <div class="auth-buttons">
-        <a href="login.html" class="btn-login">Login</a>
-        <a href="register.html" class="btn-signup">Sign Up</a>
-      </div>
-    </nav>
-  </header>
+      <!-- Order Section -->
+      <section class="order">
+        <h2>My Order</h2>
+        <table id="orderTable">
+          <thead>
+            <tr>
+              <th>Product</th>
+              <th>Unit Price</th>
+              <th>Quantity</th>
+              <th>Total</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+          <tfoot>
+            <tr>
+              <th colspan="3" class="grand-label">Grand Total</th>
+              <td id="grandTotalCell">$0</td>
+              <td></td>
+            </tr>
+          </tfoot>
+        </table>
+        <div class="order-actions">
+          <button id="submitOrderBtn">Submit Order</button>
+          <button id="cancelOrderBtn" class="secondary">Cancel Order</button>
+        </div>
+      </section>
+    </main>
 
-  <main>
-    <ul class="products" role="list">
-      <li class="product">
-        <p class="name">Smartphone</p>
-        <p class="price"><data value="500">$500</data></p>
-        <button type="button" class="add-to-order" data-name="Smartphone" data-price="500" aria-label="Add Smartphone ($500) to order">
-          Add to Order
-        </button>
-        <button type="button" class="add-to-cart" data-name="Smartphone" data-price="500" aria-label="Add Smartphone ($500) to cart">
-          Add to Cart
-        </button>
-      </li>
+    <footer>
+      <p>&copy; 2025 My Shop. All rights reserved.</p>
+    </footer>
 
-      <li class="product">
-        <p class="name">Laptop</p>
-        <p class="price"><data value="1000">$1000</data></p>
-        <button type="button" class="add-to-order" data-name="Laptop" data-price="1000" aria-label="Add Laptop ($1000) to order">
-          Add to Order
-        </button>
-        <button type="button" class="add-to-cart" data-name="Laptop" data-price="1000" aria-label="Add Laptop ($1000) to cart">
-          Add to Cart
-        </button>
-      </li>
+    <!-- Main JS -->
+    <script>
+      const fmt = cents => `$${(cents / 100).toFixed(2)}`;
 
-      <li class="product">
-        <p class="name">Headphones</p>
-        <p class="price"><data value="150">$150</data></p>
-        <button type="button" class="add-to-order" data-name="Headphones" data-price="150" aria-label="Add Headphones ($150) to order">
-          Add to Order
-        </button>
-        <button type="button" class="add-to-cart" data-name="Headphones" data-price="150" aria-label="Add Headphones ($150) to cart">
-          Add to Cart
-        </button>
-      </li>
-    </ul>
+      // 🧠 keep using getCart()/setCart() from shared script above
+      function getCart() {
+        try { return JSON.parse(localStorage.getItem('cart')) || []; }
+        catch { return []; }
+      }
 
-    <section class="order">
-      <h2>My Order</h2>
-      <table id="orderTable">
-        <thead>
-          <tr>
-            <th>Product</th>
-            <th>Unit Price</th>
-            <th>Quantity</th>
-            <th>Total</th>
-            <th>Action</th>
-          </tr>
-        </thead>
-        <tbody></tbody>
-        <tfoot>
-          <tr>
-            <th colspan="3" class="grand-label">Grand Total</th>
-            <td id="grandTotalCell">$0</td>
-            <td></td>
-          </tr>
-        </tfoot>
-      </table>
-      <div class="order-actions">
-        <button id="submitOrderBtn">Submit Order</button>
-        <button id="cancelOrderBtn" class="secondary">Cancel Order</button>
-      </div>
-    </section>
-  </main>
+      // Mobile nav toggle
+      (function () {
+        const navToggle = document.getElementById('navToggle');
+        const nav = document.getElementById('primaryNav');
+        navToggle?.addEventListener('click', () => {
+          const open = nav.classList.toggle('open');
+          navToggle.setAttribute('aria-expanded', String(open));
+        });
+      })();
 
-  <footer>
-    <p>&copy; 2025 My Shop. All rights reserved.</p>
-  </footer>
-</body>
+      // Auth state & header swap
+      let sessionUser = null;
+      async function initAuthArea() {
+        try {
+          const r = await fetch('/api/auth/me');
+          const j = await r.json();
+          const authArea = document.getElementById('authArea');
 
+          if (j?.user) {
+            sessionUser = j.user;
+            authArea.innerHTML = `
+              <span class="muted" style="margin-right:8px;">Hello, ${sessionUser.first_name || 'Customer'}</span>
+              <button id="logoutBtn" class="btn-logout"
+                      style="background:#e74c3c;color:#fff;padding:8px 14px;border:none;border-radius:6px;cursor:pointer;">
+                Logout
+              </button>`;
+            document.getElementById('logoutBtn')?.addEventListener('click', async () => {
+              await fetch('/api/auth/logout', { method:'POST' });
+              location.reload();
+            });
+          }
+        } catch (e) {
+          console.warn('Auth check failed:', e);
+        }
+      }
+
+      // Load products
+      async function loadProducts() {
+        const ul = document.getElementById('productsList');
+        ul.innerHTML = '<li>Loading products…</li>';
+
+        try {
+          const res = await fetch('/api/products');
+          const { ok, products } = await res.json();
+          if (!ok) throw new Error('Failed to load');
+
+          ul.innerHTML = '';
+          products.forEach(p => {
+            const li = document.createElement('li');
+            li.className = 'product';
+            li.innerHTML = `
+              <p class="name">${p.name}</p>
+              <p class="price"><data value="${p.price_cents}">${fmt(p.price_cents)}</data></p>
+              <button type="button" class="add-to-cart" data-id="${p.id}" data-name="${p.name}" data-price_cents="${p.price_cents}">
+                Add to Cart
+              </button>`;
+            ul.appendChild(li);
+          });
+
+          attachProductHandlers();
+        } catch (e) {
+          ul.innerHTML = '<li style="color:red;">Failed to load products.</li>';
+          console.error(e);
+        }
+      }
+
+      function attachProductHandlers() {
+        const requireCustomerOrRedirect = (cb) => (ev) => {
+          if (!sessionUser) {
+            window.location.href = 'login.html';
+            return;
+          }
+          cb(ev);
+        };
+
+        document.querySelectorAll('.add-to-cart').forEach(btn => {
+          btn.addEventListener('click', requireCustomerOrRedirect((e) => {
+            const b = e.currentTarget;
+            const cart = getCart();
+            cart.push({
+              id: Number(b.dataset.id),
+              name: b.dataset.name,
+              price_cents: Number(b.dataset.price_cents),
+              qty: 1
+            });
+            setCart(cart); // updates badge and saves
+            alert('Added to cart!');
+          }));
+        });
+      }
+
+      (async function boot() {
+        await initAuthArea();
+        await loadProducts();
+      })();
+    </script>
+  </body>
 </html>

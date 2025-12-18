@@ -1,11 +1,9 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
   <meta charset="UTF-8" />
   <title>Contact Us • My Shop</title>
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-
   <style>
     :root {
       --brand: #e5531e;
@@ -16,13 +14,9 @@
       --bg-start: #e3edf7;
       --bg-end: #b9bfce;
       --light: #9fa2a5;
-      --border: rgba(0, 0, 0, .14);
+      --border: rgba(0,0,0,.14);
     }
-
-    * {
-      box-sizing: border-box;
-    }
-
+    * { box-sizing: border-box; }
 
     body.contact {
       margin: 0;
@@ -32,93 +26,34 @@
     }
 
     .site-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-      padding: 12px 16px;
-      background: linear-gradient(180deg, rgba(171, 90, 90, .994), rgba(0, 0, 0, .073));
+      display:flex; align-items:center; justify-content:space-between;
+      gap:16px; padding:12px 16px;
+      background: linear-gradient(180deg, rgba(171,90,90,.994), rgba(0,0,0,.073));
       backdrop-filter: blur(6px);
     }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
+    .brand{ display:flex; align-items:center; gap:10px; }
+    .brand h1{ margin:0; font-size:18px; color:var(--muted); }
+    .logo{ border-radius:20px; }
+    .primary-nav{ display:flex; align-items:center; gap:16px; }
+    .nav-list{ display:flex; gap:16px; list-style:none; margin:0; padding:0; }
+    .nav-link{ text-decoration:none; color:var(--muted); padding:8px 12px; border-radius:6px; }
+    .nav-link:hover{ background:rgba(255,255,255,.1); color:#fff; transition:background .2s ease; }
+    .auth-buttons{ display:flex; gap:10px; }
+    .btn-login,.btn-signup{
+      text-decoration:none; padding:6px 12px; border-radius:6px;
+      border:1px solid rgba(171,23,23,.2); color:var(--text);
     }
-
-    .brand h1 {
-      margin: 0;
-      font-size: 18px;
-      color: var(--muted);
-    }
-
-    .logo {
-      border-radius: 20px;
-    }
-
-    .primary-nav {
-      display: flex;
-      align-items: center;
-      gap: 16px;
-    }
-
-    .nav-list {
-      display: flex;
-      gap: 16px;
-      list-style: none;
-      margin: 0;
-      padding: 0;
-    }
-
-    .nav-link {
-      text-decoration: none;
-      color: var(--muted);
-      padding: 8px 12px;
-      border-radius: 6px;
-    }
-
-    .nav-link:hover {
-      background: rgba(255, 255, 255, .1);
-      color: #fff;
-      transition: background .2s ease;
-    }
-
-    .auth-buttons {
-      display: flex;
-      gap: 10px;
-    }
-
-    .btn-login,
-    .btn-signup {
-      text-decoration: none;
-      padding: 6px 12px;
-      border-radius: 6px;
-      border: 1px solid rgba(171, 23, 23, .2);
-      color: var(--text);
-    }
-
-    .btn-signup {
-      background: var(--brand);
-      border: none;
-    }
+    .btn-signup{ background:var(--brand); border:none; }
 
     .wrap {
-      width: 1100px;
-      max-width: 96%;
+      width: 1100px; max-width: 96%;
       margin: 22px auto 40px;
     }
-
     .page-title {
-      margin: 0 0 14px;
-      color: #000;
+      margin: 0 0 14px; color:#000;
       text-shadow: 0 0 6px #3b82f6, 0 0 0 #fff;
     }
-
-    .page-sub {
-      margin: 0 0 18px;
-      color: #444;
-    }
+    .page-sub { margin:0 0 18px; color:#444; }
 
     .grid {
       display: grid;
@@ -127,58 +62,38 @@
     }
 
     .card {
-      background: linear-gradient(90deg, rgba(171, 90, 90, 0.94) 16%, rgba(0, 0, 0, 0));
+      background: linear-gradient(90deg, rgba(171, 90, 90, 0.94) 16%, rgba(0,0,0,0));
       border: 0.5px solid var(--border);
       border-radius: 12px;
       padding: 14px;
-      box-shadow: 0 6px 12px rgba(219, 72, 72, .10);
+      box-shadow: 0 6px 12px rgba(219,72,72,.10);
     }
-
     .card h2 {
       margin: 4px 0 10px;
       font-size: 18px;
       color: #111;
     }
 
-    form.contact-form {
-      display: grid;
-      gap: 10px;
-    }
-
-    .form-row {
-      display: grid;
-      gap: 6px;
-    }
-
-    .form-row label {
-      font-weight: 600;
-      color: var(--muted);
-    }
+    form.contact-form { display:grid; gap: 10px; }
+    .form-row { display:grid; gap:6px; }
+    .form-row label { font-weight:600; color:var(--muted); }
 
     .contact-form input[type="text"],
     .contact-form input[type="email"],
     .contact-form textarea {
-      width: 100%;
-      padding: 10px 12px;
-      border-radius: 8px;
-      border: 1px solid rgba(241, 241, 241, .18);
-      background: #fff;
-      color: #000;
-      outline: none;
+      width:100%; padding:10px 12px; border-radius:8px;
+      border:1px solid rgba(241,241,241,.18);
+      background:#fff; color:#000; outline:none;
       transition: border-color .15s ease, box-shadow .15s ease, background .15s ease;
-      font-size: 14px;
+      font-size:14px;
     }
-
-    .contact-form textarea {
-      min-height: 120px;
-      resize: vertical;
-    }
+    .contact-form textarea { min-height:120px; resize:vertical; }
 
     .contact-form input:focus,
     .contact-form textarea:focus {
-      border-color: rgba(59, 107, 185, .959);
-      box-shadow: 0 0 0 3px rgba(222, 193, 193, .742);
-      background: #fff;
+      border-color: rgba(59,107,185,.959);
+      box-shadow: 0 0 0 3px rgba(222,193,193,.742);
+      background:#fff;
     }
 
     .btn-primary {
@@ -192,45 +107,20 @@
       cursor: pointer;
       transition: filter .2s ease, transform .2s ease;
     }
+    .btn-primary:hover { filter: brightness(1.07); }
+    .btn-primary:active { transform: scale(.98); }
 
-    .btn-primary:hover {
-      filter: brightness(1.07);
-    }
-
-    .btn-primary:active {
-      transform: scale(.98);
-    }
-
-    .info p {
-      margin: 6px 0;
-      font-size: 14px;
-      color: #111;
-    }
-
-    .info strong {
-      color: #000;
-    }
-
+    .info p { margin:6px 0; font-size:14px; color:#111; }
+    .info strong { color:#000; }
     .map {
-      width: 100%;
-      height: 240px;
-      border: none;
-      border-radius: 8px;
-      margin-top: 10px;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, .08);
+      width:100%; height:240px; border:none; border-radius:8px; margin-top:10px;
+      box-shadow: 0 2px 6px rgba(0,0,0,.08);
     }
 
-    footer {
-      color: #777;
-      font-size: 13px;
-      text-align: center;
-      padding: 16px 0;
-    }
+    footer { color:#777; font-size:13px; text-align:center; padding:16px 0; }
   </style>
 </head>
-
 <body class="contact">
-
   <header class="site-header">
     <div class="brand">
       <a href="index.html" class="brand-link" aria-label="Go to Home">
@@ -240,14 +130,12 @@
     </div>
     <nav class="primary-nav" aria-label="Primary">
       <ul class="nav-list">
-        <li><a class="nav-link" href="my_cartv1.html">My Cart</a></li>
+        <li><a class="nav-link" href="mycart.html">My Cart</a></li>
         <li><a class="nav-link" href="orders.html">My Orders</a></li>
         <li><a class="nav-link" href="contact_us_v1.html">Contact Us</a></li>
-        <li><a class="nav-link" href="blogs.html">Blogs</a></li>
       </ul>
-      <div class="auth-buttons">
-        <a href="login.html" class="btn-login">Login</a>
-        <a href="register.html" class="btn-signup">Sign Up</a>
+      <div class="auth-buttons" id="authArea">
+        <!-- will be replaced by JS -->
       </div>
     </nav>
   </header>
@@ -278,13 +166,14 @@
 
       <div class="card info">
         <h2>Our Info</h2>
-        <p><strong>Address:</strong> 1000 E Victoria St, Carson, CA 90747, United States</p>
-        <p><strong>Phone:</strong> +1 310 243 3696</p>
-        <p><strong>Email:</strong> support@myshop.com</p>
-        <p><strong>Opening Hours:</strong><br> Mon – Sat: 9:00 AM – 6:00 PM</p>
+        <p><strong>Address:</strong> 123 Ocean Drive, Miami, Florida, USA</p>
+        <p><strong>Phone:</strong> +1 (305) 555-0199</p>
+        <p><strong>Email:</strong> support@myshopusa.com</p>
+        <p><strong>Opening Hours:</strong><br> Mon – Fri: 9:00 AM – 6:00 PM</p>
 
-        <iframe class="map"
-          src="https://www.google.com/maps?q=California%20State%20University%20Dominguez%20Hills%2C%201000%20E%20Victoria%20St%2C%20Carson%2C%20CA%2090747&output=embed"
+        <iframe
+          class="map"
+          src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3584.049973237578!2d-80.1300454!3d25.7906544!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x88d9b4806b6a2ff7%3A0xa9de7ce6b5d2e67e!2sOcean%20Dr%2C%20Miami%20Beach%2C%20FL!5e0!3m2!1sen!2sus!4v1616926822183!5m2!1sen!2sus"
           loading="lazy" allowfullscreen>
         </iframe>
       </div>
@@ -296,12 +185,43 @@
   </footer>
 
   <script>
-    document.getElementById('contactForm').addEventListener('submit', function (e) {
-      e.preventDefault();
-      alert('✅ Your message has been sent (demo)');
-      this.reset();
+    document.addEventListener('DOMContentLoaded', async () => {
+      // === Auth area ===
+      const area = document.getElementById('authArea');
+      try {
+        const res = await fetch('/api/auth/me', { credentials: 'include' });
+        const data = await res.json();
+        const user = data && data.user;
+
+        if (user) {
+          area.innerHTML = `
+            <span class="muted" style="margin-right:8px;">Hello, ${user.first_name || 'Customer'}</span>
+            <button id="logoutBtn" class="btn-logout"
+                    style="background:#e74c3c;color:#fff;padding:8px 14px;border:none;border-radius:6px;cursor:pointer;">
+              Logout
+            </button>`;
+          document.getElementById('logoutBtn').addEventListener('click', async () => {
+            await fetch('/api/auth/logout', { method: 'POST', credentials: 'include' });
+            location.reload();
+          });
+        } else {
+          area.innerHTML = `
+            <a href="login.html" class="btn-login">Login</a>
+            <a href="register.html" class="btn-signup">Sign Up</a>`;
+        }
+      } catch (err) {
+        area.innerHTML = `
+          <a href="login.html" class="btn-login">Login</a>
+          <a href="register.html" class="btn-signup">Sign Up</a>`;
+      }
+
+      // === Contact form demo ===
+      document.getElementById('contactForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        alert('Your message has been sent (demo).');
+        e.target.reset();
+      });
     });
   </script>
 </body>
-
 </html>

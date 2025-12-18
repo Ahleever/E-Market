@@ -18,6 +18,7 @@
       --border: #e5e7eb;
     }
 
+    /* Layout (non-responsive, fixed width center) */
     body {
       margin: 0;
       font-family: system-ui, Arial, sans-serif;
@@ -47,6 +48,7 @@
       font-size: 14px;
     }
 
+    /* Top stats */
     .stats {
       display: grid;
       grid-template-columns: 1fr 1fr 1fr 1fr;
@@ -88,6 +90,7 @@
       border-left: 4px solid var(--danger);
     }
 
+    /* Filters & actions row */
     .toolbar {
       display: flex;
       align-items: center;
@@ -133,6 +136,7 @@
       transform: translateY(1px);
     }
 
+    /* Table */
     table {
       width: 100%;
       border-collapse: collapse;
@@ -224,9 +228,15 @@
         <h1>Orders Dashboard</h1>
         <div class="subtitle">Quick admin view to review, update statuses, and track totals</div>
       </div>
-      <button class="btn">Export CSV</button>
+      <div style="display:flex; gap:8px; align-items:center;">
+        <button class="btn">Export CSV</button>
+        <button class="btn" id="logoutBtn" style="background:var(--danger);color:#fff;border-color:transparent;">
+          Logout
+        </button>
+      </div>
     </header>
 
+    <!-- Stats -->
     <section class="stats">
       <div class="card stat primary">
         <div class="label">Total Orders</div>
@@ -246,6 +256,7 @@
       </div>
     </section>
 
+    <!-- Filters -->
     <section class="card">
       <div class="toolbar">
         <div class="group">
@@ -273,19 +284,20 @@
         </div>
       </div>
 
+      <!-- Orders Table -->
       <table id="ordersTable" aria-label="Orders">
         <thead>
           <tr>
             <th style="width:120px;">Order #</th>
             <th>Customer</th>
             <th style="width:120px;">Status</th>
-            <th style="width:140px;">Total (LBP)</th>
+            <th style="width:140px;">Total (USD)</th>
             <th style="width:160px;">Placed At</th>
             <th style="width:260px;">Actions</th>
           </tr>
         </thead>
         <tbody>
-          <!--Rows will be populated by JS -->
+          <!-- JS injects rows -->
         </tbody>
       </table>
     </section>
@@ -294,13 +306,14 @@
   <script>
     // ---- Demo dataset (replace with API later)
     const orders = [
-      { id: 1, number: 'ORD-000121', customer: 'Ali Darwish', status: 'pending', total: 1200000, placedAt: '2025-10-10 11:20' },
-      { id: 2, number: 'ORD-000122', customer: 'Rayan M.', status: 'received', total: 450000, placedAt: '2025-10-10 12:05' },
-      { id: 3, number: 'ORD-000123', customer: 'John Doe', status: 'completed', total: 980000, placedAt: '2025-10-11 09:40' },
-      { id: 4, number: 'ORD-000124', customer: 'Maya S.', status: 'pending', total: 300000, placedAt: '2025-10-11 10:15' },
-      { id: 5, number: 'ORD-000125', customer: 'Sara K.', status: 'cancelled', total: 150000, placedAt: '2025-10-11 12:50' }
+      { id: 1, number: 'ORD-000121', customer: 'Ali Darwish', status: 'pending', total: 1200, placedAt: '2025-10-10 11:20' },
+      { id: 2, number: 'ORD-000122', customer: 'Rayan M.', status: 'received', total: 450, placedAt: '2025-10-10 12:05' },
+      { id: 3, number: 'ORD-000123', customer: 'John Doe', status: 'completed', total: 980, placedAt: '2025-10-11 09:40' },
+      { id: 4, number: 'ORD-000124', customer: 'Maya S.', status: 'pending', total: 300, placedAt: '2025-10-11 10:15' },
+      { id: 5, number: 'ORD-000125', customer: 'Sara K.', status: 'cancelled', total: 150, placedAt: '2025-10-11 12:50' }
     ];
 
+    // ---- Helpers
     const tbody = document.querySelector('#ordersTable tbody');
     const statTotal = document.getElementById('statTotal');
     const statCompleted = document.getElementById('statCompleted');
@@ -308,7 +321,7 @@
     const statCancelled = document.getElementById('statCancelled');
 
     function formatLBP(x) {
-      return x.toLocaleString('en-US');
+      return x.toLocaleString('en-US'); // 1,200,000
     }
     function badgeClass(st) {
       return ({
@@ -344,6 +357,7 @@
       });
     }
 
+    // ---- Filters
     const statusFilter = document.getElementById('statusFilter');
     const dateFrom = document.getElementById('dateFrom');
     const dateTo = document.getElementById('dateTo');
@@ -383,6 +397,7 @@
       renderStats(orders);
     });
 
+    // ---- Row actions (simulate status updates in-memory)
     tbody.addEventListener('click', (e) => {
       const btn = e.target.closest('button[data-action="mark"]');
       if (!btn) return;
@@ -396,6 +411,18 @@
       }
     });
 
+    // --- Logout handler: ends session and redirects to storefront
+    document.getElementById('logoutBtn')?.addEventListener('click', async () => {
+      try {
+        await fetch('/api/auth/logout', { method: 'POST' });
+      } catch (e) {
+        console.warn('Logout request failed; redirecting anyway.', e);
+      } finally {
+        window.location.href = 'index.html';
+      }
+    });
+
+    // ---- Initial render
     renderRows(orders);
     renderStats(orders);
   </script>
