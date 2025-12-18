@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <title>Admin • Orders Dashboard</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    :root {
+      --bg: #f0f2f5;
+      --card: #ffffff;
+      --ink: #111827;
+      --muted: #6b7280;
+      --primary: #0ea5e9;
+      --success: #16a34a;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+      --border: #e5e7eb;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, Arial, sans-serif;
+      color: var(--ink);
+      background: var(--bg);
+    }
+
+    .wrap {
+      width: 1100px;
+      margin: 24px auto 48px;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 24px;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 22px;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+    }
+
+    .stat .label {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .stat .value {
+      font-size: 24px;
+      font-weight: 700;
+      margin-top: 6px;
+    }
+
+    .stat.primary {
+      border-left: 4px solid var(--primary);
+    }
+
+    .stat.success {
+      border-left: 4px solid var(--success);
+    }
+
+    .stat.warn {
+      border-left: 4px solid var(--warn);
+    }
+
+    .stat.danger {
+      border-left: 4px solid var(--danger);
+    }
+
+    .toolbar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 12px 0 16px;
+    }
+
+    .toolbar .group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .toolbar label {
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    select,
+    input[type="date"],
+    input[type="text"] {
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #fff;
+    }
+
+    .btn {
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #fff;
+      cursor: pointer;
+    }
+
+    .btn.primary {
+      background: var(--primary);
+      color: #fff;
+      border-color: transparent;
+    }
+
+    .btn:active {
+      transform: translateY(1px);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    thead th {
+      text-align: left;
+      padding: 10px;
+      font-size: 12px;
+      color: var(--muted);
+      background: #fafafa;
+      border-bottom: 1px solid var(--border);
+    }
+
+    tbody td {
+      padding: 12px 10px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+      font-size: 14px;
+    }
+
+    tbody tr:hover {
+      background: #fcfcfc;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 4px 8px;
+      border-radius: 999px;
+      font-size: 12px;
+      line-height: 1;
+      border: 1px solid transparent;
+    }
+
+    .bdg-pending {
+      color: #92400e;
+      background: #fef3c7;
+      border-color: #fde68a;
+    }
+
+    .bdg-received {
+      color: #065f46;
+      background: #d1fae5;
+      border-color: #a7f3d0;
+    }
+
+    .bdg-completed {
+      color: #0f5132;
+      background: #d1e7dd;
+      border-color: #badbcc;
+    }
+
+    .bdg-cancelled {
+      color: #991b1b;
+      background: #fee2e2;
+      border-color: #fecaca;
+    }
+
+    .money {
+      font-variant-numeric: tabular-nums;
+      font-weight: 600;
+    }
+
+    .tiny {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    .btn.outline {
+      background: #fff;
+      border-color: var(--border);
+    }
+  </style>
+</head>
+
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>Orders Dashboard</h1>
+        <div class="subtitle">Quick admin view to review, update statuses, and track totals</div>
+      </div>
+      <button class="btn">Export CSV</button>
+    </header>
+
+    <section class="stats">
+      <div class="card stat primary">
+        <div class="label">Total Orders</div>
+        <div class="value" id="statTotal">0</div>
+      </div>
+      <div class="card stat success">
+        <div class="label">Completed</div>
+        <div class="value" id="statCompleted">0</div>
+      </div>
+      <div class="card stat warn">
+        <div class="label">Pending</div>
+        <div class="value" id="statPending">0</div>
+      </div>
+      <div class="card stat danger">
+        <div class="label">Cancelled</div>
+        <div class="value" id="statCancelled">0</div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="toolbar">
+        <div class="group">
+          <label for="statusFilter">Status</label>
+          <select id="statusFilter">
+            <option value="">All</option>
+            <option value="pending">Pending</option>
+            <option value="received">Received</option>
+            <option value="completed">Completed</option>
+            <option value="cancelled">Cancelled</option>
+          </select>
+        </div>
+        <div class="group">
+          <label for="dateFrom">From</label>
+          <input type="date" id="dateFrom">
+        </div>
+        <div class="group">
+          <label for="dateTo">To</label>
+          <input type="date" id="dateTo">
+        </div>
+        <div class="group" style="margin-left:auto;">
+          <input type="text" id="searchBox" placeholder="Search order # or name" />
+          <button class="btn primary" id="applyFilters">Apply</button>
+          <button class="btn" id="resetFilters">Reset</button>
+        </div>
+      </div>
+
+      <table id="ordersTable" aria-label="Orders">
+        <thead>
+          <tr>
+            <th style="width:120px;">Order #</th>
+            <th>Customer</th>
+            <th style="width:120px;">Status</th>
+            <th style="width:140px;">Total (LBP)</th>
+            <th style="width:160px;">Placed At</th>
+            <th style="width:260px;">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <!--Rows will be populated by JS -->
+        </tbody>
+      </table>
+    </section>
+  </div>
+
+  <script>
+    // ---- Demo dataset (replace with API later)
+    const orders = [
+      { id: 1, number: 'ORD-000121', customer: 'Ali Darwish', status: 'pending', total: 1200000, placedAt: '2025-10-10 11:20' },
+      { id: 2, number: 'ORD-000122', customer: 'Rayan M.', status: 'received', total: 450000, placedAt: '2025-10-10 12:05' },
+      { id: 3, number: 'ORD-000123', customer: 'John Doe', status: 'completed', total: 980000, placedAt: '2025-10-11 09:40' },
+      { id: 4, number: 'ORD-000124', customer: 'Maya S.', status: 'pending', total: 300000, placedAt: '2025-10-11 10:15' },
+      { id: 5, number: 'ORD-000125', customer: 'Sara K.', status: 'cancelled', total: 150000, placedAt: '2025-10-11 12:50' }
+    ];
+
+    const tbody = document.querySelector('#ordersTable tbody');
+    const statTotal = document.getElementById('statTotal');
+    const statCompleted = document.getElementById('statCompleted');
+    const statPending = document.getElementById('statPending');
+    const statCancelled = document.getElementById('statCancelled');
+
+    function formatLBP(x) {
+      return x.toLocaleString('en-US');
+    }
+    function badgeClass(st) {
+      return ({
+        pending: 'bdg-pending',
+        received: 'bdg-received',
+        completed: 'bdg-completed',
+        cancelled: 'bdg-cancelled'
+      })[st] || 'bdg-pending';
+    }
+    function renderStats(list) {
+      statTotal.textContent = list.length;
+      statCompleted.textContent = list.filter(o => o.status === 'completed').length;
+      statPending.textContent = list.filter(o => o.status === 'pending').length;
+      statCancelled.textContent = list.filter(o => o.status === 'cancelled').length;
+    }
+    function renderRows(list) {
+      tbody.innerHTML = '';
+      list.forEach(o => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td><strong>${o.number}</strong><div class="tiny">#${o.id}</div></td>
+          <td>${o.customer}</td>
+          <td><span class="badge ${badgeClass(o.status)}">${o.status}</span></td>
+          <td class="money">${formatLBP(o.total)}</td>
+          <td class="tiny">${o.placedAt}</td>
+          <td class="actions">
+            <button class="btn outline" data-action="mark" data-id="${o.id}" data-status="received">Mark Received</button>
+            <button class="btn outline" data-action="mark" data-id="${o.id}" data-status="completed">Mark Completed</button>
+            <button class="btn" data-action="mark" data-id="${o.id}" data-status="cancelled">Cancel</button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    const statusFilter = document.getElementById('statusFilter');
+    const dateFrom = document.getElementById('dateFrom');
+    const dateTo = document.getElementById('dateTo');
+    const searchBox = document.getElementById('searchBox');
+    const applyBtn = document.getElementById('applyFilters');
+    const resetBtn = document.getElementById('resetFilters');
+
+    function applyFiltersFn() {
+      const st = statusFilter.value;
+      const q = searchBox.value.trim().toLowerCase();
+      const from = dateFrom.value ? new Date(dateFrom.value) : null;
+      const to = dateTo.value ? new Date(dateTo.value) : null;
+
+      const filtered = orders.filter(o => {
+        let ok = true;
+        if (st) ok = ok && o.status === st;
+        if (q) ok = ok && (o.number.toLowerCase().includes(q) || o.customer.toLowerCase().includes(q));
+        if (from) ok = ok && (new Date(o.placedAt) >= from);
+        if (to) {
+          const d = new Date(o.placedAt);
+          d.setHours(23, 59, 59, 999);
+          ok = ok && (d <= new Date(to.getTime() + 0));
+        }
+        return ok;
+      });
+      renderRows(filtered);
+      renderStats(filtered);
+    }
+
+    applyBtn.addEventListener('click', applyFiltersFn);
+    resetBtn.addEventListener('click', () => {
+      statusFilter.value = '';
+      dateFrom.value = '';
+      dateTo.value = '';
+      searchBox.value = '';
+      renderRows(orders);
+      renderStats(orders);
+    });
+
+    tbody.addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-action="mark"]');
+      if (!btn) return;
+      const id = Number(btn.dataset.id);
+      const newStatus = btn.dataset.status;
+      const idx = orders.findIndex(o => o.id === id);
+      if (idx > -1) {
+        orders[idx].status = newStatus;
+        renderRows(orders);
+        renderStats(orders);
+      }
+    });
+
+    renderRows(orders);
+    renderStats(orders);
+  </script>
+</body>
+
+</html>

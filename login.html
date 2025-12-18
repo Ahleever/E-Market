@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Login - My Shop</title>
+
+  <link rel="stylesheet" href="style.css" />
+
+  <script></script>
+</head>
+
+<body>
+  <header class="site-header">
+    <div class="brand">
+      <a href="index.html" class="brand-link" aria-label="Go to Home">
+        <img src="img/Icon.png" alt="My Shopping Store logo" class="logo" width="180" height="90" loading="lazy" borderradius="20px"
+          alt="My Shopping Store logo" class="logo" width="180" height="90" loading="lazy" />
+      </a>
+      <h1>My Shopping Store</h1>
+    </div>
+    <nav class="primary-nav" id="primaryNav" aria-label="Primary">
+      <ul class="nav-list">
+        <li>
+          <a href="my_cartv1.html" class="nav-link">
+            My Cart
+            <span class="badge" id="cartCount" aria-label="Items in cart">0</span>
+          </a>
+        </li>
+        <li><a href="orders.html" class="nav-link">My Orders</a></li>
+        <li><a href="contact_us_v1.html" class="nav-link">Contact Us</a></li>
+        <li><a href="blogs.html" class="nav-link">Blogs</a></li>
+      </ul>
+
+      <div class="auth-buttons">
+        <a href="register.html" class="btn-signup">Sign Up</a>
+      </div>
+    </nav>
+  </header>
+
+  <main>
+    <section class="login-container" aria-labelledby="login-heading">
+      <h2 id="login-heading">Welcome Back</h2>
+      <p class="muted"><b>Login to your account</b></p>
+
+      <form class="login-form" action="#" method="post" novalidate>
+        <div class="form-row">
+          <label for="email">Email Address</label>
+          <input id="email" name="email" type="email" placeholder="you@example.com" required />
+        </div>
+
+        <div class="form-row">
+          <label for="password">Password</label>
+          <input id="password" name="password" type="password" placeholder="Your password" required />
+        </div>
+
+        <button type="submit" class="btn-login">Login</button>
+
+        <p class="muted">
+          Don’t have an account? <a href="register.html">Sign up</a>
+        </p>
+      </form>
+    </section>
+  </main>
+
+  <footer>
+    <p>&copy; 2025 @ My Shop. All rights reserved.</p>
+  </footer>
+  <script></script>
+</body>
+
+</html>

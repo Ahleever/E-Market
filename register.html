@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Sign Up - My Shop</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+
+<body>
+  <header class="site-header">
+    <div class="brand">
+      <a href="index.html" class="brand-link" aria-label="Go to Home">
+        <img src="img/Icon.png" alt="My Shopping Store logo" class="logo" width="180" height="90" loading="lazy" />
+      </a>
+      <h1>My Shopping Store</h1>
+    </div>
+
+    <nav class="primary-nav" id="primaryNav" aria-label="Primary">
+      <ul class="nav-list">
+        <li>
+          <a href="my_cartv1.html" class="nav-link">
+            My Cart <span class="badge" id="cartCount" aria-label="Items in cart">0</span>
+          </a>
+        </li>
+        <li><a href="orders.html" class="nav-link">My Orders</a></li>
+        <li><a href="contact_us_v1.html" class="nav-link">Contact Us</a></li>
+        <li><a href="blogs.html" class="nav-link">Blogs</a></li>
+      </ul>
+      <div class="auth-buttons">
+        <a href="login.html" class="btn-login">Login</a>
+      </div>
+    </nav>
+  </header>
+
+  <main>
+    <section class="signup-container" aria-labelledby="signup-heading">
+      <h2 id="signup-heading">Create Account</h2>
+      <p class="muted">Sign up to get started with My Shop</p>
+
+      <form class="signup-form" novalidate>
+        <div class="form-row">
+          <label for="first_name">First name</label>
+          <input id="first_name" name="first_name" type="text" placeholder="John" required />
+        </div>
+
+        <div class="form-row">
+          <label for="last_name">Last name</label>
+          <input id="last_name" name="last_name" type="text" placeholder="Doe" required />
+        </div>
+
+        <div class="form-row">
+          <label for="email">Em@il</label>
+          <input id="email" name="email" type="email" placeholder="you@example.com" required />
+        </div>
+
+        <div class="form-row">
+          <label for="password">Password</label>
+          <input id="password" name="password" type="password" placeholder="Your password" required />
+        </div>
+
+        <div class="form-row">
+          <label for="confirm-password">Confirm password</label>
+          <input id="confirm-password" name="confirm-password" type="password" placeholder="Repeat your password" required />
+        </div>
+
+        <button type="submit" class="btn-signup">Sign up</button>
+
+        <p class="muted">Already have an account? <a href="login.html">Login</a></p>
+      </form>
+    </section>
+  </main>
+
+  <footer>
+    <p>&copy; 2025 @ My Shop. All rights reserved.</p>
+  </footer>
+</body>
+
+</html>
